@@ -143,6 +143,9 @@ const Finance = () => {
               <DialogTitle className="font-heading tracking-widest uppercase text-terminal">
                 NEW FINANCIAL ENTRY
               </DialogTitle>
+              <DialogDescription className="sr-only">
+                Add a new financial entry to track assets, liabilities, income or expenses
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 pt-4">
               <Select
