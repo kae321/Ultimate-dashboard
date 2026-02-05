@@ -323,14 +323,8 @@ class LifeOSAPITester:
         # Get council logs
         success, logs = self.run_test("Get Council Logs", "GET", "council-logs", 200)
         
-        # Create council log
-        test_log_data = {
-            "council_type": "domain",
-            "proposal": "Test proposal",
-            "rationale": "Test rationale",
-            "domain": "test"
-        }
-        success, created = self.run_test("Create Council Log", "POST", "council-logs", 200, test_log_data)
+        # Create council log (using query parameters)
+        success, created = self.run_test("Create Council Log", "POST", "council-logs?council_type=domain&proposal=Test%20proposal&rationale=Test%20rationale&domain=test", 200)
         
         if success and 'id' in created:
             log_id = created['id']
