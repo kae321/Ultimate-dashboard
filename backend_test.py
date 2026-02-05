@@ -304,15 +304,8 @@ class LifeOSAPITester:
         # Get recommendations
         success, recs = self.run_test("Get Recommendations", "GET", "recommendations", 200)
         
-        # Create recommendation
-        test_rec_data = {
-            "domain": "test",
-            "title": "Test Recommendation",
-            "description": "Test recommendation for API validation",
-            "priority": "medium",
-            "roi_estimate": 50
-        }
-        success, created = self.run_test("Create Recommendation", "POST", "recommendations", 200, test_rec_data)
+        # Create recommendation (using query parameters)
+        success, created = self.run_test("Create Recommendation", "POST", "recommendations?domain=test&title=Test%20Recommendation&description=Test%20recommendation%20for%20API%20validation&priority=medium&roi_estimate=50", 200)
         
         if success and 'id' in created:
             rec_id = created['id']
