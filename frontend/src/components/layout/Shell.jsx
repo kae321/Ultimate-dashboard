@@ -31,7 +31,7 @@ const navItems = [
   { path: '/clones', label: 'CLONES', icon: Bot },
   { path: '/recommendations', label: 'INTEL', icon: Lightbulb },
   { path: '/council', label: 'COUNCIL', icon: ScrollText },
-  { path: '/settings', label: 'CONFIG', icon: Settings },
+  { path: '/settings', label: 'SETTINGS', icon: Settings },
 ];
 
 const Shell = ({ children }) => {
