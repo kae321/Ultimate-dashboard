@@ -1,0 +1,319 @@
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  ScrollText,
+  Check,
+  X,
+  Clock,
+  AlertTriangle,
+  Users,
+  Scale,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { getCouncilLogs, updateCouncilDecision } from '@/lib/api';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+
+const CouncilLogCard = ({ log, onApprove, onReject }) => {
+  const getDecisionColor = () => {
+    switch (log.decision) {
+      case 'approved': return 'border-success/30 bg-success/5';
+      case 'rejected': return 'border-failure/30 bg-failure/5';
+      case 'escalated': return 'border-warning/30 bg-warning/5';
+      default: return 'border-zinc-700 bg-zinc-900/50';
+    }
+  };
+
+  const getCouncilBadge = () => {
+    const colors = {
+      domain: 'bg-blue-900/30 text-blue-400',
+      meta: 'bg-violet-900/30 text-violet-400',
+      chief_of_staff: 'bg-terminal/20 text-terminal',
+    };
+    return colors[log.council_type] || colors.domain;
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn(
+        "bg-obsidian border p-4",
+        getDecisionColor()
+      )}
+    >
+      {/* Header */}
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <Scale size={14} className="text-zinc-500" />
+          <span className={cn("text-[10px] uppercase px-2 py-0.5", getCouncilBadge())}>
+            {log.council_type.replace(/_/g, ' ')}
+          </span>
+          {log.domain && (
+            <span className="text-[10px] uppercase text-zinc-600">• {log.domain}</span>
+          )}
+        </div>
+        <span className={cn(
+          "text-[10px] uppercase px-2 py-0.5",
+          log.decision === 'approved' ? 'bg-success/20 text-success' :
+          log.decision === 'rejected' ? 'bg-failure/20 text-failure' :
+          log.decision === 'escalated' ? 'bg-warning/20 text-warning' :
+          'bg-zinc-700 text-zinc-400'
+        )}>
+          {log.decision}
+        </span>
+      </div>
+
+      {/* Proposal */}
+      <h3 className="font-heading text-sm uppercase tracking-wider text-foreground mb-2">
+        {log.proposal}
+      </h3>
+
+      {/* Rationale */}
+      <p className="text-xs text-zinc-500 mb-4 bg-void p-3 border border-zinc-900">
+        <span className="text-zinc-600 block mb-1">RATIONALE:</span>
+        {log.rationale}
+      </p>
+
+      {/* ROI Impact */}
+      {log.roi_impact && (
+        <div className="flex items-center gap-2 mb-4">
+          <span className="text-[10px] text-zinc-600">EST. ROI IMPACT:</span>
+          <span className={cn(
+            "font-mono text-xs",
+            log.roi_impact >= 0 ? 'text-success' : 'text-failure'
+          )}>
+            {log.roi_impact >= 0 ? '+' : ''}{log.roi_impact}%
+          </span>
+        </div>
+      )}
+
+      {/* User Override Warning */}
+      {log.user_override && (
+        <div className="flex items-center gap-2 mb-4 p-2 bg-warning/10 border border-warning/30">
+          <AlertTriangle size={12} className="text-warning" />
+          <span className="text-[10px] text-warning">USER OVERRIDE APPLIED</span>
+        </div>
+      )}
+
+      {/* Actions for pending */}
+      {log.decision === 'pending' && (
+        <div className="flex items-center gap-2 pt-3 border-t border-zinc-900">
+          <Button
+            size="sm"
+            onClick={() => onApprove(log.id)}
+            className="flex-1 bg-success/20 border border-success/50 text-success hover:bg-success/30 h-8"
+            data-testid={`council-approve-${log.id}`}
+          >
+            <Check size={12} className="mr-1" />
+            APPROVE
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => onReject(log.id)}
+            className="flex-1 bg-failure/20 border border-failure/50 text-failure hover:bg-failure/30 h-8"
+            data-testid={`council-reject-${log.id}`}
+          >
+            <X size={12} className="mr-1" />
+            REJECT
+          </Button>
+        </div>
+      )}
+
+      {/* Timestamp */}
+      <div className="mt-3 pt-3 border-t border-zinc-900 flex items-center gap-2">
+        <Clock size={10} className="text-zinc-600" />
+        <span className="text-[10px] text-zinc-600">
+          {new Date(log.created_at).toLocaleString()}
+        </span>
+      </div>
+    </motion.div>
+  );
+};
+
+const CouncilLogs = () => {
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+
+  const fetchLogs = async () => {
+    try {
+      const response = await getCouncilLogs();
+      setLogs(response.data);
+    } catch (error) {
+      toast.error('Failed to load council logs');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLogs();
+  }, []);
+
+  const handleApprove = async (id) => {
+    try {
+      await updateCouncilDecision(id, 'approved', false);
+      toast.success('Decision approved');
+      fetchLogs();
+    } catch (error) {
+      toast.error('Failed to approve decision');
+    }
+  };
+
+  const handleReject = async (id) => {
+    try {
+      await updateCouncilDecision(id, 'rejected', true);
+      toast.success('Decision rejected (override logged)');
+      fetchLogs();
+    } catch (error) {
+      toast.error('Failed to reject decision');
+    }
+  };
+
+  const pendingLogs = logs.filter(l => l.decision === 'pending');
+  const approvedLogs = logs.filter(l => l.decision === 'approved');
+  const rejectedLogs = logs.filter(l => l.decision === 'rejected');
+  const overrideLogs = logs.filter(l => l.user_override);
+
+  const filteredLogs = filter === 'all' ? logs :
+    filter === 'pending' ? pendingLogs :
+    filter === 'approved' ? approvedLogs :
+    filter === 'rejected' ? rejectedLogs :
+    overrideLogs;
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="font-mono text-zinc-500">LOADING COUNCIL DATA...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" data-testid="council-logs-page">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-heading text-3xl font-black tracking-tight uppercase text-foreground">
+            COUNCIL LOGS
+          </h1>
+          <p className="text-xs text-zinc-500 mt-1 font-mono">
+            Decision history • Governance records • Override tracking
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-2">
+          <Users size={16} className="text-zinc-600" />
+          <span className="text-xs text-zinc-500">{logs.length} decisions recorded</span>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-5 gap-2">
+        <button
+          onClick={() => setFilter('all')}
+          className={cn(
+            "bg-obsidian border p-3 text-left transition-colors",
+            filter === 'all' ? "border-terminal" : "border-zinc-800 hover:border-zinc-700"
+          )}
+        >
+          <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">ALL</span>
+          <span className="font-mono text-xl font-bold text-foreground">{logs.length}</span>
+        </button>
+        <button
+          onClick={() => setFilter('pending')}
+          className={cn(
+            "bg-obsidian border p-3 text-left transition-colors",
+            filter === 'pending' ? "border-warning bg-warning/5" : "border-zinc-800 hover:border-zinc-700",
+            pendingLogs.length > 0 && filter !== 'pending' && "border-warning/30"
+          )}
+        >
+          <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PENDING</span>
+          <span className={cn(
+            "font-mono text-xl font-bold",
+            pendingLogs.length > 0 ? "text-warning" : "text-zinc-600"
+          )}>
+            {pendingLogs.length}
+          </span>
+        </button>
+        <button
+          onClick={() => setFilter('approved')}
+          className={cn(
+            "bg-obsidian border p-3 text-left transition-colors",
+            filter === 'approved' ? "border-success bg-success/5" : "border-zinc-800 hover:border-zinc-700"
+          )}
+        >
+          <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">APPROVED</span>
+          <span className="font-mono text-xl font-bold text-success">{approvedLogs.length}</span>
+        </button>
+        <button
+          onClick={() => setFilter('rejected')}
+          className={cn(
+            "bg-obsidian border p-3 text-left transition-colors",
+            filter === 'rejected' ? "border-failure bg-failure/5" : "border-zinc-800 hover:border-zinc-700"
+          )}
+        >
+          <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">REJECTED</span>
+          <span className="font-mono text-xl font-bold text-failure">{rejectedLogs.length}</span>
+        </button>
+        <button
+          onClick={() => setFilter('override')}
+          className={cn(
+            "bg-obsidian border p-3 text-left transition-colors",
+            filter === 'override' ? "border-violet-500 bg-violet-500/5" : "border-zinc-800 hover:border-zinc-700"
+          )}
+        >
+          <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">OVERRIDES</span>
+          <span className="font-mono text-xl font-bold text-violet-400">{overrideLogs.length}</span>
+        </button>
+      </div>
+
+      {/* Pending Alert */}
+      {pendingLogs.length > 0 && filter !== 'pending' && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="p-4 border border-warning bg-warning/5 flex items-center gap-4"
+        >
+          <Clock size={18} className="text-warning" />
+          <div className="flex-1">
+            <span className="font-mono text-xs text-warning uppercase">
+              {pendingLogs.length} DECISION{pendingLogs.length > 1 ? 'S' : ''} AWAITING APPROVAL
+            </span>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => setFilter('pending')}
+            className="bg-warning/20 border border-warning/50 text-warning hover:bg-warning/30 h-8"
+          >
+            VIEW PENDING
+          </Button>
+        </motion.div>
+      )}
+
+      {/* Logs Grid */}
+      <div className="grid grid-cols-2 gap-4">
+        {filteredLogs.map((log) => (
+          <CouncilLogCard
+            key={log.id}
+            log={log}
+            onApprove={handleApprove}
+            onReject={handleReject}
+          />
+        ))}
+        {filteredLogs.length === 0 && (
+          <div className="col-span-2 text-center py-16 text-zinc-600 bg-obsidian border border-zinc-800">
+            <ScrollText size={48} className="mx-auto mb-4 opacity-30" />
+            <p className="font-mono text-sm">NO {filter.toUpperCase()} DECISIONS</p>
+            <p className="text-xs mt-2">
+              {filter === 'pending' ? 'No decisions awaiting approval' : 'No records match this filter'}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CouncilLogs;
