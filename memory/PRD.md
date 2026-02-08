@@ -30,11 +30,14 @@ Build a "Life OS" - a highly sophisticated, multi-agent analytical application d
 - [2025-02-08] Consistent color theme across all pages (migrated from old obsidian/void/success/failure tokens)
 - [2025-02-08] Finance Kanban overlay close handler fixed
 - [2025-02-08] Removed unused WorkKPIs.jsx
+- [2025-02-08] Toned down neon glow on headers/numbers while preserving button glow effects
+- [2025-02-08] Learning page now fetches data from backend API (/api/learning) with CRUD + bulk sync endpoint for MCP Google Sheets integration
+- [2025-02-08] Startup cards have editable stage dropdown (ideation/validation/building/scaling/pivot/kill) via /api/startups/{id}/status/{status}
 
 ## Backend Endpoints (All Working)
 - GET/POST/PUT/DELETE /api/finance
 - GET/POST/PUT/DELETE /api/habits + POST /api/habits/{id}/log
-- GET/POST/PUT/DELETE /api/startups + PUT /api/startups/{id}/decision/{decision}
+- GET/POST/PUT/DELETE /api/startups + PUT /api/startups/{id}/decision/{decision} + PUT /api/startups/{id}/status/{status}
 - GET/POST/PUT/DELETE /api/work-kpis
 - GET/POST/PUT/DELETE /api/tasks + PUT /api/tasks/{id}/status/{status}
 - GET/POST/DELETE /api/projects
@@ -44,6 +47,7 @@ Build a "Life OS" - a highly sophisticated, multi-agent analytical application d
 - GET/POST/DELETE /api/webhooks
 - GET /api/dashboard/overview
 - GET /api/system/state + PUT /api/system/mode/{mode} + PUT /api/system/distress/{level}
+- GET/POST/PUT/DELETE /api/learning + POST /api/learning/sync (bulk MCP sync)
 
 ## Backlog (Prioritized)
 ### P1 - Backend Data Alignment
