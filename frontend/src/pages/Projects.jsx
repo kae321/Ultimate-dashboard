@@ -19,6 +19,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import {
@@ -28,21 +29,63 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ResponsiveSunburst } from '@nivo/sunburst';
+
+// Project Sunburst Visualization
+const ProjectSunburst = ({ projects, tasks }) => {
+  const data = {
+    name: 'Projects',
+    children: projects.map(p => ({
+      name: p.name,
+      children: tasks
+        .filter(t => t.project_id === p.id)
+        .map(t => ({ name: t.title.substring(0, 20), value: t.estimated_hours || 1 }))
+    })).filter(p => p.children.length > 0)
+  };
+
+  if (data.children.length === 0) {
+    return (
+      <div className="h-full flex items-center justify-center text-zinc-600 text-sm">
+        Add projects with tasks to see visualization
+      </div>
+    );
+  }
+
+  return (
+    <ResponsiveSunburst
+      data={data}
+      margin={{ top: 10, right: 10, bottom: 10, left: 10 }}
+      id="name"
+      value="value"
+      cornerRadius={2}
+      borderWidth={1}
+      borderColor={{ theme: 'background' }}
+      colors={['#00fff9', '#ff00ff', '#bf00ff', '#EAB308', '#22c55e']}
+      childColor={{ from: 'color', modifiers: [['brighter', 0.3]] }}
+      enableArcLabels={true}
+      arcLabelsSkipAngle={10}
+      arcLabelsTextColor="#E4E4E7"
+      theme={{
+        tooltip: { container: { background: '#0A0A0A', border: '1px solid rgba(0, 255, 249, 0.2)' } }
+      }}
+    />
+  );
+};
 
 const TaskItem = ({ task, onStatusChange, onDelete }) => {
   const getStatusColor = () => {
     switch (task.status) {
-      case 'completed': return 'border-success/30 bg-success/5';
-      case 'overdue': return 'border-failure alert-critical';
-      case 'in_progress': return 'border-terminal/30 bg-terminal/5';
+      case 'completed': return 'border-green-500/30 bg-green-500/5';
+      case 'overdue': return 'border-pink-500/30 critical-pulse';
+      case 'in_progress': return 'border-cyan-500/30 bg-cyan-500/5';
       default: return 'border-zinc-800';
     }
   };
 
   const getPriorityBadge = () => {
     const colors = {
-      critical: 'bg-failure/20 text-failure',
-      high: 'bg-warning/20 text-warning',
+      critical: 'bg-pink-500/20 text-pink-400',
+      high: 'bg-amber-500/20 text-amber-400',
       medium: 'bg-zinc-700 text-zinc-300',
       low: 'bg-zinc-800 text-zinc-500',
     };
@@ -54,7 +97,7 @@ const TaskItem = ({ task, onStatusChange, onDelete }) => {
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       className={cn(
-        "p-3 border flex items-center gap-3 hover:bg-zinc-900/50 transition-colors",
+        "p-3 glass-card flex items-center gap-3 hover:border-cyan-500/20 transition-colors",
         getStatusColor()
       )}
     >
@@ -62,10 +105,10 @@ const TaskItem = ({ task, onStatusChange, onDelete }) => {
         onClick={() => onStatusChange(task.id, task.status === 'completed' ? 'pending' : 'completed')}
         className={cn(
           "w-5 h-5 border flex items-center justify-center transition-colors",
-          task.status === 'completed' ? 'border-success bg-success/20' : 'border-zinc-700 hover:border-zinc-500'
+          task.status === 'completed' ? 'border-green-500 bg-green-500/20' : 'border-zinc-700 hover:border-cyan-500'
         )}
       >
-        {task.status === 'completed' && <CheckCircle size={12} className="text-success" />}
+        {task.status === 'completed' && <CheckCircle size={12} className="text-green-400" />}
       </button>
       
       <div className="flex-1 min-w-0">
@@ -89,7 +132,7 @@ const TaskItem = ({ task, onStatusChange, onDelete }) => {
 
       <button
         onClick={() => onDelete(task.id)}
-        className="p-1 hover:bg-failure/20 text-zinc-600 hover:text-failure transition-colors"
+        className="p-1 hover:bg-pink-500/20 text-zinc-600 hover:text-pink-400 transition-colors"
       >
         <Trash2 size={12} />
       </button>
@@ -106,7 +149,7 @@ const ProjectCard = ({ project, tasks, onDelete }) => {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-obsidian border border-zinc-800 p-4 hover:border-zinc-700 transition-colors"
+      className="glass-card p-4 hover:border-cyan-500/20 transition-colors"
     >
       <div className="flex items-start justify-between mb-3">
         <div>
@@ -115,17 +158,17 @@ const ProjectCard = ({ project, tasks, onDelete }) => {
           </h3>
           <span className={cn(
             "text-[10px] uppercase",
-            project.status === 'active' ? 'text-success' :
-            project.status === 'completed' ? 'text-zinc-500' :
-            project.status === 'on_hold' ? 'text-warning' :
-            'text-failure'
+            project.status === 'active' ? 'text-cyan-400' :
+            project.status === 'completed' ? 'text-green-400' :
+            project.status === 'on_hold' ? 'text-amber-400' :
+            'text-pink-400'
           )}>
             {project.status}
           </span>
         </div>
         <button
           onClick={() => onDelete(project.id)}
-          className="p-1 hover:bg-failure/20 text-zinc-600 hover:text-failure transition-colors"
+          className="p-1 hover:bg-pink-500/20 text-zinc-600 hover:text-pink-400 transition-colors"
         >
           <Trash2 size={12} />
         </button>
@@ -143,7 +186,7 @@ const ProjectCard = ({ project, tasks, onDelete }) => {
         </div>
         <div className="h-1 bg-zinc-900 overflow-hidden">
           <div
-            className="h-full bg-terminal transition-all duration-300"
+            className="h-full bg-gradient-to-r from-cyan-500 to-pink-500 transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -154,9 +197,9 @@ const ProjectCard = ({ project, tasks, onDelete }) => {
         <span className="text-[10px] text-zinc-600">HEALTH</span>
         <span className={cn(
           "font-mono text-xs",
-          project.health_score >= 80 ? 'text-success' :
-          project.health_score >= 50 ? 'text-warning' :
-          'text-failure'
+          project.health_score >= 80 ? 'text-green-400' :
+          project.health_score >= 50 ? 'text-amber-400' :
+          'text-pink-400'
         )}>
           {project.health_score || 100}%
         </span>
@@ -258,14 +301,14 @@ const Projects = () => {
     }
   };
 
-  const unassignedTasks = tasks.filter(t => !t.project_id);
   const overdueTasks = tasks.filter(t => t.status === 'overdue');
   const pendingTasks = tasks.filter(t => t.status === 'pending' || t.status === 'in_progress');
+  const completedTasks = tasks.filter(t => t.status === 'completed');
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="font-mono text-zinc-500">LOADING PROJECT DATA...</div>
+        <div className="font-mono text-cyan-400 neon-text-cyan">LOADING PROJECT DATA...</div>
       </div>
     );
   }
@@ -275,7 +318,7 @@ const Projects = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-black tracking-tight uppercase text-foreground">
+          <h1 className="font-heading text-3xl font-black tracking-tight uppercase neon-text-cyan">
             PROJECTS
           </h1>
           <p className="text-xs text-zinc-500 mt-1 font-mono">
@@ -286,42 +329,39 @@ const Projects = () => {
         <div className="flex items-center gap-2">
           <Dialog open={taskDialogOpen} onOpenChange={setTaskDialogOpen}>
             <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                className="border-zinc-700 bg-transparent hover:bg-zinc-800 text-zinc-300"
-                data-testid="add-task"
-              >
+              <Button className="liquid-btn text-zinc-300 border-zinc-700" data-testid="add-task">
                 <Plus size={14} className="mr-2" />
                 ADD TASK
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-obsidian border-zinc-800">
+            <DialogContent className="glass-card border-cyan-500/20">
               <DialogHeader>
-                <DialogTitle className="font-heading tracking-widest uppercase text-foreground">
+                <DialogTitle className="font-heading tracking-widest uppercase neon-text-cyan">
                   NEW TASK
                 </DialogTitle>
+                <DialogDescription className="text-zinc-500 text-xs">Create a new task</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 pt-4">
                 <Input
                   placeholder="Task title"
                   value={newTask.title}
                   onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
-                  className="bg-void border-zinc-800 font-mono"
+                  className="glass-card border-cyan-500/20 font-mono"
                 />
                 <Textarea
                   placeholder="Description"
                   value={newTask.description}
                   onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
-                  className="bg-void border-zinc-800 font-mono"
+                  className="glass-card border-cyan-500/20 font-mono"
                 />
                 <Select
                   value={newTask.project_id}
                   onValueChange={(v) => setNewTask({ ...newTask, project_id: v })}
                 >
-                  <SelectTrigger className="bg-void border-zinc-800">
+                  <SelectTrigger className="glass-card border-cyan-500/20">
                     <SelectValue placeholder="Project (optional)" />
                   </SelectTrigger>
-                  <SelectContent className="bg-obsidian border-zinc-800">
+                  <SelectContent className="glass-card border-cyan-500/20">
                     <SelectItem value="">No Project</SelectItem>
                     {projects.map(p => (
                       <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
@@ -333,10 +373,10 @@ const Projects = () => {
                     value={newTask.priority}
                     onValueChange={(v) => setNewTask({ ...newTask, priority: v })}
                   >
-                    <SelectTrigger className="bg-void border-zinc-800">
+                    <SelectTrigger className="glass-card border-cyan-500/20">
                       <SelectValue placeholder="Priority" />
                     </SelectTrigger>
-                    <SelectContent className="bg-obsidian border-zinc-800">
+                    <SelectContent className="glass-card border-cyan-500/20">
                       <SelectItem value="critical">CRITICAL</SelectItem>
                       <SelectItem value="high">HIGH</SelectItem>
                       <SelectItem value="medium">MEDIUM</SelectItem>
@@ -348,7 +388,7 @@ const Projects = () => {
                     type="number"
                     value={newTask.estimated_hours}
                     onChange={(e) => setNewTask({ ...newTask, estimated_hours: e.target.value })}
-                    className="bg-void border-zinc-800 font-mono"
+                    className="glass-card border-cyan-500/20 font-mono"
                   />
                 </div>
                 <Input
@@ -356,11 +396,11 @@ const Projects = () => {
                   type="date"
                   value={newTask.due_date}
                   onChange={(e) => setNewTask({ ...newTask, due_date: e.target.value })}
-                  className="bg-void border-zinc-800 font-mono"
+                  className="glass-card border-cyan-500/20 font-mono"
                 />
                 <Button
                   onClick={handleCreateTask}
-                  className="w-full bg-foreground text-black hover:bg-zinc-200"
+                  className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-heading tracking-wider"
                 >
                   CREATE TASK
                 </Button>
@@ -370,44 +410,41 @@ const Projects = () => {
 
           <Dialog open={projectDialogOpen} onOpenChange={setProjectDialogOpen}>
             <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                className="border-terminal/50 bg-terminal/10 hover:bg-terminal/20 text-terminal"
-                data-testid="add-project"
-              >
+              <Button className="liquid-btn text-cyan-400 border-cyan-500/30" data-testid="add-project">
                 <Plus size={14} className="mr-2" />
                 NEW PROJECT
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-obsidian border-zinc-800">
+            <DialogContent className="glass-card border-cyan-500/20">
               <DialogHeader>
-                <DialogTitle className="font-heading tracking-widest uppercase text-terminal">
+                <DialogTitle className="font-heading tracking-widest uppercase neon-text-cyan">
                   NEW PROJECT
                 </DialogTitle>
+                <DialogDescription className="text-zinc-500 text-xs">Create a new project</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 pt-4">
                 <Input
                   placeholder="Project name"
                   value={newProject.name}
                   onChange={(e) => setNewProject({ ...newProject, name: e.target.value })}
-                  className="bg-void border-zinc-800 font-mono"
+                  className="glass-card border-cyan-500/20 font-mono"
                 />
                 <Textarea
                   placeholder="Description"
                   value={newProject.description}
                   onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
-                  className="bg-void border-zinc-800 font-mono"
+                  className="glass-card border-cyan-500/20 font-mono"
                 />
                 <Input
                   placeholder="Target end date"
                   type="date"
                   value={newProject.target_end_date}
                   onChange={(e) => setNewProject({ ...newProject, target_end_date: e.target.value })}
-                  className="bg-void border-zinc-800 font-mono"
+                  className="glass-card border-cyan-500/20 font-mono"
                 />
                 <Button
                   onClick={handleCreateProject}
-                  className="w-full bg-terminal text-black hover:bg-terminal/80"
+                  className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-heading tracking-wider"
                 >
                   CREATE PROJECT
                 </Button>
@@ -417,28 +454,32 @@ const Projects = () => {
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-4 gap-2">
-        <div className="bg-obsidian border border-zinc-800 p-3">
+      {/* Stats - Now includes COMPLETED */}
+      <div className="grid grid-cols-5 gap-3">
+        <div className="glass-card p-4">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PROJECTS</span>
-          <span className="font-mono text-xl font-bold text-foreground">{projects.length}</span>
+          <span className="font-mono text-2xl font-bold text-foreground">{projects.length}</span>
         </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
+        <div className="glass-card p-4">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">TOTAL TASKS</span>
-          <span className="font-mono text-xl font-bold text-foreground">{tasks.length}</span>
+          <span className="font-mono text-2xl font-bold text-foreground">{tasks.length}</span>
         </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
+        <div className="glass-card p-4">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PENDING</span>
-          <span className="font-mono text-xl font-bold text-terminal">{pendingTasks.length}</span>
+          <span className="font-mono text-2xl font-bold text-cyan-400">{pendingTasks.length}</span>
+        </div>
+        <div className="glass-card p-4 border-green-500/20 bg-green-500/5">
+          <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">COMPLETED</span>
+          <span className="font-mono text-2xl font-bold text-green-400">{completedTasks.length}</span>
         </div>
         <div className={cn(
-          "bg-obsidian border p-3",
-          overdueTasks.length > 0 ? "border-failure bg-failure/5" : "border-zinc-800"
+          "glass-card p-4",
+          overdueTasks.length > 0 && "border-pink-500/30"
         )}>
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">OVERDUE</span>
           <span className={cn(
-            "font-mono text-xl font-bold",
-            overdueTasks.length > 0 ? "text-failure" : "text-zinc-600"
+            "font-mono text-2xl font-bold",
+            overdueTasks.length > 0 ? "text-pink-400" : "text-zinc-600"
           )}>
             {overdueTasks.length}
           </span>
@@ -450,39 +491,47 @@ const Projects = () => {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="p-4 border border-failure bg-failure/5 flex items-center gap-4 alert-critical"
+          className="p-4 glass-card border-pink-500/30 flex items-center gap-4 critical-pulse"
         >
-          <AlertTriangle size={18} className="text-failure" />
-          <div className="flex-1">
-            <span className="font-mono text-xs text-failure uppercase">
-              {overdueTasks.length} TASK{overdueTasks.length > 1 ? 'S' : ''} OVERDUE • IMMEDIATE ACTION REQUIRED
-            </span>
-          </div>
+          <AlertTriangle size={18} className="text-pink-400" />
+          <span className="font-mono text-xs text-pink-400 uppercase">
+            {overdueTasks.length} TASK{overdueTasks.length > 1 ? 'S' : ''} OVERDUE • IMMEDIATE ACTION REQUIRED
+          </span>
         </motion.div>
       )}
 
       <div className="grid grid-cols-3 gap-6">
         {/* Projects Column */}
-        <div className="col-span-1">
-          <h2 className="font-heading text-sm tracking-widest uppercase text-zinc-400 mb-4">
+        <div className="col-span-1 space-y-4">
+          <h2 className="font-heading text-sm tracking-widest uppercase text-zinc-400">
             PROJECTS
           </h2>
-          <div className="space-y-3">
-            {projects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                tasks={tasks}
-                onDelete={handleDeleteProject}
-              />
-            ))}
-            {projects.length === 0 && (
-              <div className="text-center py-8 text-zinc-600">
-                <FolderKanban size={32} className="mx-auto mb-2 opacity-30" />
-                <p className="text-xs">No projects</p>
+          {projects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              tasks={tasks}
+              onDelete={handleDeleteProject}
+            />
+          ))}
+          {projects.length === 0 && (
+            <div className="text-center py-8 glass-card">
+              <FolderKanban size={32} className="mx-auto mb-2 text-cyan-500/30" />
+              <p className="text-xs text-zinc-600">No projects</p>
+            </div>
+          )}
+
+          {/* Sunburst */}
+          {projects.length > 0 && tasks.length > 0 && (
+            <div className="glass-card p-4">
+              <h3 className="font-heading text-xs uppercase tracking-widest text-cyan-400 mb-4">
+                PROJECT SUNBURST
+              </h3>
+              <div className="h-48">
+                <ProjectSunburst projects={projects} tasks={tasks} />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Tasks Column */}
@@ -500,9 +549,9 @@ const Projects = () => {
               />
             ))}
             {tasks.length === 0 && (
-              <div className="text-center py-12 text-zinc-600 bg-obsidian border border-zinc-800">
-                <CheckCircle size={32} className="mx-auto mb-2 opacity-30" />
-                <p className="text-xs">No tasks</p>
+              <div className="text-center py-12 glass-card">
+                <CheckCircle size={32} className="mx-auto mb-2 text-cyan-500/30" />
+                <p className="text-xs text-zinc-600">No tasks</p>
               </div>
             )}
           </div>
