@@ -877,6 +877,92 @@ async def sync_learning_from_sheets(items: List[LearningItemCreate]):
         synced += 1
     return {"message": f"Synced {synced} learning items", "count": synced}
 
+# Marketing Endpoints
+@api_router.get("/marketing", response_model=List[MarketingPost])
+async def get_marketing_posts():
+    posts = await db.marketing.find({}, {"_id": 0}).sort("sr_no", 1).to_list(1000)
+    if not posts:
+        # Seed sample data (simulating n8n-generated content)
+        samples = [
+            MarketingPost(sr_no=1, media_url="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400", media_type="image", caption="Unlock your potential with AI-driven productivity. Your life, optimized. #LifeOS #Productivity #AITools"),
+            MarketingPost(sr_no=2, media_url="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400", media_type="image", caption="Track every metric that matters. From habits to finances — one command center. #DataDriven #LifeHacks"),
+            MarketingPost(sr_no=3, media_url="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400", media_type="image", caption="Your startup deserves military-grade ops. GO/PIVOT/KILL decisions in real-time. #StartupLife #Founders"),
+            MarketingPost(sr_no=4, media_url="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400", media_type="image", caption="Brutal mode activated. No excuses, no shortcuts. Just results. #GrindMode #Discipline #Focus"),
+            MarketingPost(sr_no=5, media_url="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400", media_type="image", caption="Build habits that compound. The pressure grid keeps you accountable 24/7. #HabitTracking #Growth"),
+            MarketingPost(sr_no=6, media_url="https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400", media_type="image", caption="Finance terminal: Bloomberg-grade analytics for your personal wealth. #PersonalFinance #WealthBuilding"),
+            MarketingPost(sr_no=7, media_url="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400", media_type="image", caption="Learn languages, music, coding — all tracked in one system. Progress is non-negotiable. #NeverStopLearning"),
+            MarketingPost(sr_no=8, media_url="https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400", media_type="image", caption="Calendar synced. Tasks prioritized. Time is the only asset you can't recover. #TimeManagement #Efficiency"),
+        ]
+        for post in samples:
+            await db.marketing.insert_one(post.model_dump())
+        return samples
+    return [MarketingPost(**p) for p in posts]
+
+@api_router.post("/marketing", response_model=MarketingPost)
+async def create_marketing_post(post: MarketingPostCreate):
+    # Auto-assign sr_no
+    last = await db.marketing.find({}, {"_id": 0}).sort("sr_no", -1).to_list(1)
+    next_sr = (last[0]["sr_no"] + 1) if last else 1
+    new_post = MarketingPost(sr_no=next_sr, **post.model_dump())
+    await db.marketing.insert_one(new_post.model_dump())
+    return new_post
+
+@api_router.put("/marketing/{post_id}")
+async def update_marketing_post(post_id: str, update: MarketingPostUpdate):
+    post = await db.marketing.find_one({"id": post_id}, {"_id": 0})
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+
+    update_data = {}
+    if update.platforms is not None:
+        update_data["platforms"] = update.platforms
+    if update.scheduled_date is not None:
+        update_data["scheduled_date"] = update.scheduled_date
+
+    if update.approval_status is not None:
+        if update.approval_status == "Approved":
+            current_platforms = update.platforms if update.platforms is not None else post.get("platforms", [])
+            if not current_platforms:
+                raise HTTPException(status_code=400, detail="Platform must be selected before approving")
+            update_data["approval_status"] = "Approved"
+        elif update.approval_status == "Not Approved":
+            update_data["approval_status"] = "Not Approved"
+            update_data["rejection_date"] = datetime.now(timezone.utc).isoformat()
+        else:
+            update_data["approval_status"] = update.approval_status
+
+    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await db.marketing.update_one({"id": post_id}, {"$set": update_data})
+    return {"message": "Post updated"}
+
+@api_router.delete("/marketing/{post_id}")
+async def delete_marketing_post(post_id: str):
+    result = await db.marketing.delete_one({"id": post_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Post not found")
+    return {"message": "Post deleted"}
+
+@api_router.post("/marketing/sync")
+async def sync_marketing_from_n8n(posts: List[MarketingPostCreate]):
+    """Bulk sync endpoint for n8n to push generated content."""
+    synced = 0
+    last = await db.marketing.find({}, {"_id": 0}).sort("sr_no", -1).to_list(1)
+    next_sr = (last[0]["sr_no"] + 1) if last else 1
+    for post_data in posts:
+        data = post_data.model_dump()
+        if data.get("sheet_row_id"):
+            existing = await db.marketing.find_one({"sheet_row_id": data["sheet_row_id"]}, {"_id": 0})
+            if existing:
+                data["updated_at"] = datetime.now(timezone.utc).isoformat()
+                await db.marketing.update_one({"sheet_row_id": data["sheet_row_id"]}, {"$set": data})
+                synced += 1
+                continue
+        new_post = MarketingPost(sr_no=next_sr, **data)
+        await db.marketing.insert_one(new_post.model_dump())
+        next_sr += 1
+        synced += 1
+    return {"message": f"Synced {synced} marketing posts", "count": synced}
+
 # Include the router in the main app
 app.include_router(api_router)
 
