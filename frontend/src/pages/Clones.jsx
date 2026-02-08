@@ -76,7 +76,7 @@ const CloneCard = ({ clone, onToggle, onDelete }) => {
             className={cn(
               "p-1.5 border transition-colors",
               clone.is_active 
-                ? "border-success/50 bg-success/10 text-success hover:bg-success/20"
+                ? "border-green-500/50 bg-green-500/10 text-green-400 hover:bg-green-500/20"
                 : "border-zinc-800 text-zinc-600 hover:text-zinc-400"
             )}
             data-testid={`clone-toggle-${clone.id}`}
@@ -85,7 +85,7 @@ const CloneCard = ({ clone, onToggle, onDelete }) => {
           </button>
           <button
             onClick={() => onDelete(clone.id)}
-            className="p-1.5 border border-zinc-800 text-zinc-600 hover:text-failure hover:border-failure/50 hover:bg-failure/10 transition-colors"
+            className="p-1.5 border border-zinc-800 text-zinc-600 hover:text-pink-400 hover:border-pink-500/50 hover:bg-pink-500/10 transition-colors"
           >
             <Trash2 size={12} />
           </button>
@@ -117,7 +117,7 @@ const CloneCard = ({ clone, onToggle, onDelete }) => {
           <span className="text-[10px] text-zinc-600 block">STATUS</span>
           <span className={cn(
             "font-mono text-xs",
-            clone.is_active ? "text-success" : "text-zinc-600"
+            clone.is_active ? "text-green-400" : "text-zinc-600"
           )}>
             {clone.is_active ? 'ACTIVE' : 'INACTIVE'}
           </span>
@@ -126,9 +126,9 @@ const CloneCard = ({ clone, onToggle, onDelete }) => {
           <span className="text-[10px] text-zinc-600 block">PERFORMANCE</span>
           <span className={cn(
             "font-mono text-xs",
-            clone.performance_score >= 80 ? 'text-success' :
-            clone.performance_score >= 50 ? 'text-warning' :
-            'text-failure'
+            clone.performance_score >= 80 ? 'text-green-400' :
+            clone.performance_score >= 50 ? 'text-amber-400' :
+            'text-pink-400'
           )}>
             {clone.performance_score || 100}%
           </span>
