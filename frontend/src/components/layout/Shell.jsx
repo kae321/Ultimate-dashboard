@@ -19,6 +19,7 @@ import {
   ChevronRight,
   CalendarDays,
   GraduationCap,
+  Megaphone,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getSystemState, getDashboardOverview } from '@/lib/api';
@@ -32,6 +33,7 @@ const navItems = [
   { path: '/projects', label: 'PROJECTS', icon: FolderKanban },
   { path: '/calendar', label: 'CALENDAR', icon: CalendarDays },
   { path: '/learning', label: 'LEARNING', icon: GraduationCap },
+  { path: '/marketing', label: 'MARKETING', icon: Megaphone },
   { path: '/clones', label: 'CLONES', icon: Bot },
   { path: '/recommendations', label: 'INTEL', icon: Lightbulb },
   { path: '/council', label: 'COUNCIL', icon: ScrollText },

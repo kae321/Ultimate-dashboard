@@ -14,6 +14,7 @@ import Settings from "@/pages/Settings";
 import CouncilLogs from "@/pages/CouncilLogs";
 import Calendar from "@/pages/Calendar";
 import Learning from "@/pages/Learning";
+import Marketing from "@/pages/Marketing";
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
             <Route path="/council" element={<CouncilLogs />} />
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/learning" element={<Learning />} />
+            <Route path="/marketing" element={<Marketing />} />
           </Routes>
         </Shell>
       </BrowserRouter>
