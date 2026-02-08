@@ -9,19 +9,20 @@ Build a "Life OS" - a highly sophisticated, multi-agent analytical application d
 - **Database:** MongoDB (planned, currently in-memory mock data)
 - **Design:** Dark-mode-only "liquid glass + cyberpunk neon" command interface
 
-## Pages (12 Total)
+## Pages (13 Total)
 1. **Command Center** (/) - Overview dashboard with radar chart, sparkline stats, system status
 2. **Finance Terminal** (/finance) - Bloomberg-style with Sankey flow, Kanban drill-down, trend lines
 3. **Habits Pressure Grid** (/habits) - Cyberpunk with radar, sunburst charts, pressure cells
-4. **Startups Operations Room** (/startups) - Military-style with TAM/SAM/SOM, MRR/ARR, moat analysis
+4. **Startups Operations Room** (/startups) - Military-style with TAM/SAM/SOM, MRR/ARR, moat analysis, editable stage dropdown
 5. **Work** (/work) - KPIs, career trajectory, skill radar, job recommendations
 6. **Projects** (/projects) - Project cards, task management, sunburst charts
 7. **Calendar** (/calendar) - react-big-calendar with month/week/day views
-8. **Learning** (/learning) - Category tabs (Languages/Music/Coding/Subjects), progress radar
-9. **Clones** (/clones) - AI agent management with roles and performance tracking
-10. **Intel** (/recommendations) - Recommendation engine with accept/reject
-11. **Council** (/council) - Decision logs with approve/reject, override tracking
-12. **Settings** (/settings) - System modes, distress level, integration grid
+8. **Learning** (/learning) - Category tabs (Languages/Music/Coding/Subjects), progress radar, API-backed for Google Sheets MCP sync
+9. **Marketing** (/marketing) - Social media content pipeline: 6-column table (Sr No, Media with fullscreen viewer, Caption, Platform multi-select, Approval workflow, Date picker). n8n placeholder for 24/7 content generation & posting
+10. **Clones** (/clones) - AI agent management with roles and performance tracking
+11. **Intel** (/recommendations) - Recommendation engine with accept/reject
+12. **Council** (/council) - Decision logs with approve/reject, override tracking
+13. **Settings** (/settings) - System modes, distress level, integration grid
 
 ## What's Been Implemented (Completed)
 - [2025-02-08] Full visual overhaul with "liquid glass + cyberpunk neon" aesthetic
@@ -33,6 +34,7 @@ Build a "Life OS" - a highly sophisticated, multi-agent analytical application d
 - [2025-02-08] Toned down neon glow on headers/numbers while preserving button glow effects
 - [2025-02-08] Learning page now fetches data from backend API (/api/learning) with CRUD + bulk sync endpoint for MCP Google Sheets integration
 - [2025-02-08] Startup cards have editable stage dropdown (ideation/validation/building/scaling/pivot/kill) via /api/startups/{id}/status/{status}
+- [2025-02-08] Marketing section: 6-column content pipeline table with fullscreen media viewer, platform multi-select, approval workflow (platform prerequisite), date picker scheduling. n8n placeholder endpoints for content sync & posting
 
 ## Backend Endpoints (All Working)
 - GET/POST/PUT/DELETE /api/finance
@@ -48,6 +50,7 @@ Build a "Life OS" - a highly sophisticated, multi-agent analytical application d
 - GET /api/dashboard/overview
 - GET /api/system/state + PUT /api/system/mode/{mode} + PUT /api/system/distress/{level}
 - GET/POST/PUT/DELETE /api/learning + POST /api/learning/sync (bulk MCP sync)
+- GET/POST/PUT/DELETE /api/marketing + POST /api/marketing/sync (n8n content sync)
 
 ## Backlog (Prioritized)
 ### P1 - Backend Data Alignment
