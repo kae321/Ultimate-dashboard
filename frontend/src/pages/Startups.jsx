@@ -672,6 +672,7 @@ const Startups = () => {
             startup={startup}
             onDecision={handleDecision}
             onDelete={handleDelete}
+            onStatusChange={handleStatusChange}
           />
         ))}
         {startups.length === 0 && (
