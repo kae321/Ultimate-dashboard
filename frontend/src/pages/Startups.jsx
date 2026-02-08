@@ -266,8 +266,17 @@ const StartupFinancials = ({ startup }) => {
 };
 
 // Startup Card with Tabs
-const StartupCard = ({ startup, onDecision, onDelete }) => {
+const StartupCard = ({ startup, onDecision, onDelete, onStatusChange }) => {
   const [activeTab, setActiveTab] = useState('overview');
+
+  const stageOptions = [
+    { value: 'ideation', label: 'IDEATION', color: 'text-zinc-400' },
+    { value: 'validation', label: 'VALIDATION', color: 'text-blue-400' },
+    { value: 'building', label: 'BUILDING', color: 'text-violet-400' },
+    { value: 'scaling', label: 'SCALING', color: 'text-green-400' },
+    { value: 'pivot', label: 'PIVOT', color: 'text-amber-400' },
+    { value: 'kill', label: 'KILL', color: 'text-pink-400' },
+  ];
 
   const getStatusBadge = () => {
     const statusColors = {
