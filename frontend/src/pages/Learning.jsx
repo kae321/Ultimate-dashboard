@@ -254,22 +254,22 @@ const Learning = () => {
           {/* Items List */}
           <div className="col-span-2 space-y-4">
             <TabsContent value="languages" className="mt-0 space-y-4">
-              {learningData.languages.map(item => (
+              {currentData.map(item => (
                 <LearningCard key={item.id} item={item} category="languages" />
               ))}
             </TabsContent>
             <TabsContent value="music" className="mt-0 space-y-4">
-              {learningData.music.map(item => (
+              {currentData.map(item => (
                 <LearningCard key={item.id} item={item} category="music" />
               ))}
             </TabsContent>
             <TabsContent value="coding" className="mt-0 space-y-4">
-              {learningData.coding.map(item => (
+              {currentData.map(item => (
                 <LearningCard key={item.id} item={item} category="coding" />
               ))}
             </TabsContent>
             <TabsContent value="subjects" className="mt-0 space-y-4">
-              {learningData.subjects.map(item => (
+              {currentData.map(item => (
                 <div key={item.id} onClick={() => setSelectedSubject(item.name)}>
                   <LearningCard item={item} category="subjects" />
                 </div>
