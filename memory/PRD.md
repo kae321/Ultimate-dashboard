@@ -1,102 +1,65 @@
 # Life OS Command Interface - PRD
 
 ## Original Problem Statement
-Build a Fortune 50-grade "Life OS" dashboard - a command interface for a high-performance life system. Design and generate a complete, governed, multi-agent analytical application with:
-- Finance, Habit/Life Improvement, Startup Creation, Work Optimization
-- Recommendation Engine, Personal Assistance, Personal Clones
-- Project/Portfolio Management
-- Multi-agent council governance logic
-- n8n webhook integration for all external services
+Build a "Life OS" - a highly sophisticated, multi-agent analytical application designed as a "command interface" for a high-performance life system. Core philosophy: "calm dominance" through clarity and control.
 
 ## Architecture
-- **Frontend**: React + Tailwind CSS (Dark mode only)
-- **Backend**: FastAPI + MongoDB
-- **Integrations**: n8n webhook-based (Google Sheets, Notion, ClickUp, Calendar, Drive)
-- **AI Agents**: Prepared for n8n workflow integration
+- **Frontend:** React + Tailwind CSS + Shadcn UI + @nivo charts (radar, sankey, sunburst, line) + react-big-calendar + framer-motion
+- **Backend:** FastAPI (Python) on port 8001 with /api prefix
+- **Database:** MongoDB (planned, currently in-memory mock data)
+- **Design:** Dark-mode-only "liquid glass + cyberpunk neon" command interface
 
-## User Personas
-1. **High-Performance Individual**: Seeks systematic life optimization through data-driven governance
-2. **Startup Founder**: Needs GO/NO-GO decision frameworks
-3. **Knowledge Worker**: Requires KPI tracking and task management
+## Pages (12 Total)
+1. **Command Center** (/) - Overview dashboard with radar chart, sparkline stats, system status
+2. **Finance Terminal** (/finance) - Bloomberg-style with Sankey flow, Kanban drill-down, trend lines
+3. **Habits Pressure Grid** (/habits) - Cyberpunk with radar, sunburst charts, pressure cells
+4. **Startups Operations Room** (/startups) - Military-style with TAM/SAM/SOM, MRR/ARR, moat analysis
+5. **Work** (/work) - KPIs, career trajectory, skill radar, job recommendations
+6. **Projects** (/projects) - Project cards, task management, sunburst charts
+7. **Calendar** (/calendar) - react-big-calendar with month/week/day views
+8. **Learning** (/learning) - Category tabs (Languages/Music/Coding/Subjects), progress radar
+9. **Clones** (/clones) - AI agent management with roles and performance tracking
+10. **Intel** (/recommendations) - Recommendation engine with accept/reject
+11. **Council** (/council) - Decision logs with approve/reject, override tracking
+12. **Settings** (/settings) - System modes, distress level, integration grid
 
-## Core Requirements (Static)
-- Dark mode only (matte blacks, no pure white)
-- Time pressure always visible
-- Bloomberg-style finance terminal
-- Cyberpunk habit pressure grid
-- Military ops startup dashboard
-- Minimalist executive work KPIs
-- Council governance with approval workflows
-- Live/Brutal/Simulation mode toggles
-- Distress detection system
+## What's Been Implemented (Completed)
+- [2025-02-08] Full visual overhaul with "liquid glass + cyberpunk neon" aesthetic
+- [2025-02-08] All 12 pages loading with @nivo data visualizations
+- [2025-02-08] Backend: 45/45 API endpoints tested and passing (in-memory mock data)
+- [2025-02-08] Consistent color theme across all pages (migrated from old obsidian/void/success/failure tokens)
+- [2025-02-08] Finance Kanban overlay close handler fixed
+- [2025-02-08] Removed unused WorkKPIs.jsx
 
-## What's Been Implemented (Jan 2026)
+## Backend Endpoints (All Working)
+- GET/POST/PUT/DELETE /api/finance
+- GET/POST/PUT/DELETE /api/habits + POST /api/habits/{id}/log
+- GET/POST/PUT/DELETE /api/startups + PUT /api/startups/{id}/decision/{decision}
+- GET/POST/PUT/DELETE /api/work-kpis
+- GET/POST/PUT/DELETE /api/tasks + PUT /api/tasks/{id}/status/{status}
+- GET/POST/DELETE /api/projects
+- GET/POST/DELETE /api/clones + PUT /api/clones/{id}/toggle
+- GET/POST /api/recommendations + PUT /api/recommendations/{id}/status/{status}
+- GET/POST /api/council-logs + PUT /api/council-logs/{id}/decision/{decision}
+- GET/POST/DELETE /api/webhooks
+- GET /api/dashboard/overview
+- GET /api/system/state + PUT /api/system/mode/{mode} + PUT /api/system/distress/{level}
 
-### Backend API (FastAPI)
-- [x] System state management (mode, distress level)
-- [x] Dashboard overview aggregation
-- [x] Finance CRUD (assets, liabilities, income, expenses)
-- [x] Habits CRUD with streak tracking
-- [x] Startups CRUD with GO/NO-GO decisions
-- [x] Work KPIs CRUD with deviation tracking
-- [x] Tasks CRUD with status management
-- [x] Projects CRUD
-- [x] Personal Clones CRUD with toggle
-- [x] Recommendations CRUD
-- [x] Council Logs CRUD with approval workflow
-- [x] Webhooks CRUD for n8n integration
+## Backlog (Prioritized)
+### P1 - Backend Data Alignment
+- Update backend endpoints to serve data matching new frontend components
+- Connect to MongoDB, replace in-memory mock data with persistent storage
 
-### Frontend Pages
-- [x] Command Center/Overview - Critical metrics, time pressure, deviations
-- [x] Finance Terminal - Bloomberg-style dense tables
-- [x] Habits Pressure Grid - Cyberpunk aesthetic with streaks
-- [x] Startups Operations Room - Military GO/NO-GO matrix
-- [x] Work KPIs Dashboard - Minimalist executive style
-- [x] Projects Management - Tasks and project tracking
-- [x] Personal Clones - AI agent management
-- [x] Intel/Recommendations - AI suggestions with accept/reject
-- [x] Council Logs - Decision governance
-- [x] Settings - System mode control, n8n webhooks
+### P2 - System Mode Logic
+- Implement Live/Brutal/Simulation/Stability Hold mode effects on UI
+- Wire mode switching to affect all domains
 
-### Design Implementation
-- [x] Dark theme (void black #050505, obsidian #0A0A0A)
-- [x] Barlow Condensed headings, IBM Plex Sans body, JetBrains Mono data
-- [x] Terminal yellow accents, red failures, amber warnings
-- [x] Grid background pattern
-- [x] Critical pulse animations
-- [x] Sharp corners (no rounded)
+### P3 - Future
+- n8n webhook architecture for Google Sheets, Notion, ClickUp, Calendar, Drive
+- AI Council LLM integration (Emergent LLM key available)
+- User distress detection system
+- Mobile responsive refinements
 
-## Prioritized Backlog
-
-### P0 - Critical (Next Phase)
-1. Actual n8n workflow JSON generation
-2. Google Sheets integration via webhooks
-3. AI Council logic implementation
-4. Live mode activation with real calendar writes
-
-### P1 - High Priority
-1. Notion integration for soft memory
-2. ClickUp integration for task sync
-3. Activity tracking (Rize, Blizit) integration
-4. Distress detection automation
-5. Brutal mode enforcement rules
-
-### P2 - Medium Priority
-1. Google Drive document storage
-2. Historical trend charts
-3. AI recommendation engine
-4. Clone performance analytics
-5. Council voting system
-
-### P3 - Lower Priority
-1. Mobile responsive refinements
-2. Export to GitHub automation
-3. Firebase deployment configuration
-4. Antigravity reconstruction specs
-
-## Next Tasks
-1. Implement n8n workflow JSON generation for each integration
-2. Add real-time data sync with Google Sheets
-3. Build AI council decision logic with LLM integration
-4. Create Live Mode activation protocol with safety checks
-5. Implement distress detection based on behavioral signals
+### Refactoring
+- Break server.py into modular route files by domain
+- Break large frontend pages into smaller reusable components
