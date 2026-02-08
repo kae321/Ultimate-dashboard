@@ -267,6 +267,33 @@ class Recommendation(BaseModel):
     source: str = "ai"  # ai, council, user
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
+# Learning Models
+class LearningItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    category: str  # languages, music, coding, subjects
+    name: str
+    description: Optional[str] = None
+    progress: float = 0
+    lessons: int = 0
+    hours: float = 0
+    streak: int = 0
+    source: str = "manual"  # manual, google_sheets
+    sheet_row_id: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class LearningItemCreate(BaseModel):
+    category: str
+    name: str
+    description: Optional[str] = None
+    progress: float = 0
+    lessons: int = 0
+    hours: float = 0
+    streak: int = 0
+    source: str = "manual"
+    sheet_row_id: Optional[str] = None
+
 # Dashboard Overview
 class DashboardOverview(BaseModel):
     total_assets: float = 0
