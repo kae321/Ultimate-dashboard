@@ -522,6 +522,16 @@ const Startups = () => {
     }
   };
 
+  const handleStatusChange = async (id, status) => {
+    try {
+      await updateStartupStatus(id, status);
+      toast.success(`Stage updated to ${status.toUpperCase()}`);
+      fetchStartups();
+    } catch (error) {
+      toast.error('Failed to update stage');
+    }
+  };
+
   const pendingCount = startups.filter(s => s.go_no_go === 'pending').length;
   const activeCount = startups.filter(s => !['kill', 'pivot'].includes(s.status)).length;
 
