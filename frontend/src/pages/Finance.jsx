@@ -62,7 +62,8 @@ const KanbanBreakdown = ({ entries, category, onClose, onDelete }) => {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       className="fixed inset-0 z-50 flex items-center justify-center p-8 bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={(e) => { e.stopPropagation(); onClose(); }}
+      data-testid="kanban-overlay"
     >
       <div 
         className="w-full max-w-6xl glass-card p-6 max-h-[80vh] overflow-auto"
