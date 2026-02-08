@@ -157,34 +157,25 @@ const GeminiSubject = ({ subject }) => {
 const Learning = () => {
   const [activeCategory, setActiveCategory] = useState('languages');
   const [selectedSubject, setSelectedSubject] = useState(null);
+  const [allItems, setAllItems] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data for learning items
-  const learningData = {
-    languages: [
-      { id: 1, name: 'Spanish', description: 'Conversational fluency goal', progress: 45, lessons: 120, hours: 48, streak: 15 },
-      { id: 2, name: 'Japanese', description: 'JLPT N3 preparation', progress: 28, lessons: 200, hours: 72, streak: 8 },
-      { id: 3, name: 'French', description: 'Business French', progress: 62, lessons: 80, hours: 32, streak: 22 },
-    ],
-    music: [
-      { id: 1, name: 'Piano', description: 'Classical repertoire', progress: 35, lessons: 60, hours: 45, streak: 12 },
-      { id: 2, name: 'Guitar', description: 'Jazz improvisation', progress: 52, lessons: 48, hours: 36, streak: 18 },
-      { id: 3, name: 'Music Theory', description: 'Harmony and composition', progress: 70, lessons: 40, hours: 20, streak: 25 },
-    ],
-    coding: [
-      { id: 1, name: 'Python', description: 'Advanced data structures', progress: 78, lessons: 150, hours: 80, streak: 30 },
-      { id: 2, name: 'C++', description: 'Systems programming', progress: 42, lessons: 120, hours: 60, streak: 10 },
-      { id: 3, name: 'Rust', description: 'Memory-safe systems', progress: 25, lessons: 80, hours: 35, streak: 5 },
-      { id: 4, name: 'TypeScript', description: 'Full-stack development', progress: 65, lessons: 100, hours: 50, streak: 20 },
-    ],
-    subjects: [
-      { id: 1, name: 'Machine Learning', description: 'Deep learning fundamentals', progress: 55, lessons: 90, hours: 45, streak: 14 },
-      { id: 2, name: 'Quantum Computing', description: 'Quantum algorithms', progress: 20, lessons: 60, hours: 30, streak: 3 },
-      { id: 3, name: 'Economics', description: 'Macroeconomics principles', progress: 40, lessons: 50, hours: 25, streak: 8 },
-      { id: 4, name: 'Philosophy', description: 'Logic and epistemology', progress: 68, lessons: 40, hours: 20, streak: 12 },
-    ],
-  };
+  useEffect(() => {
+    const fetchLearning = async () => {
+      try {
+        setLoading(true);
+        const res = await getLearningItems();
+        setAllItems(res.data);
+      } catch (err) {
+        console.error('Failed to fetch learning items:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchLearning();
+  }, []);
 
-  const currentData = learningData[activeCategory] || [];
+  const currentData = allItems.filter(item => item.category === activeCategory);
   const totalProgress = currentData.length > 0 
     ? Math.round(currentData.reduce((sum, item) => sum + item.progress, 0) / currentData.length)
     : 0;
