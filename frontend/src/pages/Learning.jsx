@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   GraduationCap,
@@ -9,11 +9,13 @@ import {
   Play,
   ExternalLink,
   ChevronRight,
+  Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { ResponsiveRadar } from '@nivo/radar';
+import { getLearningItems } from '@/lib/api';
 
 // Progress Radar for Skills
 const SkillsRadar = ({ skills }) => {
