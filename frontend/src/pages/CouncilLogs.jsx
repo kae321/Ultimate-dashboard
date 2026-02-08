@@ -17,9 +17,9 @@ import { Button } from '@/components/ui/button';
 const CouncilLogCard = ({ log, onApprove, onReject }) => {
   const getDecisionColor = () => {
     switch (log.decision) {
-      case 'approved': return 'border-green-500/30 bg-success/5';
-      case 'rejected': return 'border-pink-500/30 bg-failure/5';
-      case 'escalated': return 'border-warning/30 bg-warning/5';
+      case 'approved': return 'border-green-500/30 bg-green-500/5';
+      case 'rejected': return 'border-pink-500/30 bg-pink-500/5';
+      case 'escalated': return 'border-amber-500/30 bg-amber-500/5';
       default: return 'border-zinc-700 bg-zinc-900/50';
     }
   };
@@ -28,7 +28,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
     const colors = {
       domain: 'bg-blue-900/30 text-blue-400',
       meta: 'bg-violet-900/30 text-violet-400',
-      chief_of_staff: 'bg-terminal/20 text-cyan-400',
+      chief_of_staff: 'bg-cyan-500/20 text-cyan-400',
     };
     return colors[log.council_type] || colors.domain;
   };
@@ -55,9 +55,9 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
         </div>
         <span className={cn(
           "text-[10px] uppercase px-2 py-0.5",
-          log.decision === 'approved' ? 'bg-success/20 text-green-400' :
-          log.decision === 'rejected' ? 'bg-failure/20 text-pink-400' :
-          log.decision === 'escalated' ? 'bg-warning/20 text-amber-400' :
+          log.decision === 'approved' ? 'bg-green-500/20 text-green-400' :
+          log.decision === 'rejected' ? 'bg-pink-500/20 text-pink-400' :
+          log.decision === 'escalated' ? 'bg-amber-500/20 text-amber-400' :
           'bg-zinc-700 text-zinc-400'
         )}>
           {log.decision}
@@ -90,7 +90,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
 
       {/* User Override Warning */}
       {log.user_override && (
-        <div className="flex items-center gap-2 mb-4 p-2 bg-warning/10 border border-warning/30">
+        <div className="flex items-center gap-2 mb-4 p-2 bg-amber-500/10 border border-amber-500/30">
           <AlertTriangle size={12} className="text-amber-400" />
           <span className="text-[10px] text-amber-400">USER OVERRIDE APPLIED</span>
         </div>
@@ -102,7 +102,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
           <Button
             size="sm"
             onClick={() => onApprove(log.id)}
-            className="flex-1 bg-success/20 border border-green-500/50 text-green-400 hover:bg-success/30 h-8"
+            className="flex-1 bg-green-500/20 border border-green-500/50 text-green-400 hover:bg-green-500/30 h-8"
             data-testid={`council-approve-${log.id}`}
           >
             <Check size={12} className="mr-1" />
@@ -111,7 +111,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
           <Button
             size="sm"
             onClick={() => onReject(log.id)}
-            className="flex-1 bg-failure/20 border border-pink-500/50 text-pink-400 hover:bg-failure/30 h-8"
+            className="flex-1 bg-pink-500/20 border border-pink-500/50 text-pink-400 hover:bg-pink-500/30 h-8"
             data-testid={`council-reject-${log.id}`}
           >
             <X size={12} className="mr-1" />
@@ -215,7 +215,7 @@ const CouncilLogs = () => {
           onClick={() => setFilter('all')}
           className={cn(
             "bg-[#0A0A14] border p-3 text-left transition-colors",
-            filter === 'all' ? "border-terminal" : "border-zinc-800 hover:border-zinc-700"
+            filter === 'all' ? "border-cyan-500" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">ALL</span>
@@ -225,8 +225,8 @@ const CouncilLogs = () => {
           onClick={() => setFilter('pending')}
           className={cn(
             "bg-[#0A0A14] border p-3 text-left transition-colors",
-            filter === 'pending' ? "border-warning bg-warning/5" : "border-zinc-800 hover:border-zinc-700",
-            pendingLogs.length > 0 && filter !== 'pending' && "border-warning/30"
+            filter === 'pending' ? "border-amber-500 bg-amber-500/5" : "border-zinc-800 hover:border-zinc-700",
+            pendingLogs.length > 0 && filter !== 'pending' && "border-amber-500/30"
           )}
         >
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PENDING</span>
@@ -241,7 +241,7 @@ const CouncilLogs = () => {
           onClick={() => setFilter('approved')}
           className={cn(
             "bg-[#0A0A14] border p-3 text-left transition-colors",
-            filter === 'approved' ? "border-green-500 bg-success/5" : "border-zinc-800 hover:border-zinc-700"
+            filter === 'approved' ? "border-green-500 bg-green-500/5" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">APPROVED</span>
@@ -251,7 +251,7 @@ const CouncilLogs = () => {
           onClick={() => setFilter('rejected')}
           className={cn(
             "bg-[#0A0A14] border p-3 text-left transition-colors",
-            filter === 'rejected' ? "border-pink-500 bg-failure/5" : "border-zinc-800 hover:border-zinc-700"
+            filter === 'rejected' ? "border-pink-500 bg-pink-500/5" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">REJECTED</span>
@@ -274,7 +274,7 @@ const CouncilLogs = () => {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="p-4 border border-warning bg-warning/5 flex items-center gap-4"
+          className="p-4 border border-amber-500 bg-amber-500/5 flex items-center gap-4"
         >
           <Clock size={18} className="text-amber-400" />
           <div className="flex-1">
@@ -285,7 +285,7 @@ const CouncilLogs = () => {
           <Button
             size="sm"
             onClick={() => setFilter('pending')}
-            className="bg-warning/20 border border-warning/50 text-amber-400 hover:bg-warning/30 h-8"
+            className="bg-amber-500/20 border border-amber-500/50 text-amber-400 hover:bg-amber-500/30 h-8"
           >
             VIEW PENDING
           </Button>
