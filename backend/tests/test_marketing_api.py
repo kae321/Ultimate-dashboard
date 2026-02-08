@@ -394,7 +394,9 @@ class TestCleanupMarketingTestData:
         
         deleted = 0
         for post in posts:
-            if 'TEST_' in post.get('caption', '') or 'sync_test' in post.get('sheet_row_id', '') or 'test_update_row' in post.get('sheet_row_id', ''):
+            caption = post.get('caption', '') or ''
+            sheet_row_id = post.get('sheet_row_id', '') or ''
+            if 'TEST_' in caption or 'sync_test' in sheet_row_id or 'test_update_row' in sheet_row_id:
                 delete_response = requests.delete(f"{API_URL}/marketing/{post['id']}")
                 if delete_response.status_code == 200:
                     deleted += 1
