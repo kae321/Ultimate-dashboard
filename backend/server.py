@@ -762,6 +762,92 @@ async def update_recommendation_status(rec_id: str, status: str):
         raise HTTPException(status_code=404, detail="Recommendation not found")
     return {"message": f"Recommendation status updated to {status}"}
 
+# Startup Status Endpoint
+@api_router.put("/startups/{startup_id}/status/{status}")
+async def update_startup_status(startup_id: str, status: str):
+    valid_statuses = ["ideation", "validation", "building", "scaling", "pivot", "kill"]
+    if status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {valid_statuses}")
+    result = await db.startups.update_one(
+        {"id": startup_id},
+        {"$set": {"status": status, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Startup not found")
+    return {"message": f"Startup status updated to {status}"}
+
+# Learning Endpoints
+@api_router.get("/learning", response_model=List[LearningItem])
+async def get_learning_items(category: Optional[str] = None):
+    query = {}
+    if category:
+        query["category"] = category
+    items = await db.learning.find(query, {"_id": 0}).to_list(1000)
+    if not items:
+        # Seed default learning data if empty
+        defaults = [
+            LearningItem(category="languages", name="Spanish", description="Conversational fluency goal", progress=45, lessons=120, hours=48, streak=15),
+            LearningItem(category="languages", name="Japanese", description="JLPT N3 preparation", progress=28, lessons=200, hours=72, streak=8),
+            LearningItem(category="languages", name="French", description="Business French", progress=62, lessons=80, hours=32, streak=22),
+            LearningItem(category="music", name="Piano", description="Classical repertoire", progress=35, lessons=60, hours=45, streak=12),
+            LearningItem(category="music", name="Guitar", description="Jazz improvisation", progress=52, lessons=48, hours=36, streak=18),
+            LearningItem(category="music", name="Music Theory", description="Harmony and composition", progress=70, lessons=40, hours=20, streak=25),
+            LearningItem(category="coding", name="Python", description="Advanced data structures", progress=78, lessons=150, hours=80, streak=30),
+            LearningItem(category="coding", name="C++", description="Systems programming", progress=42, lessons=120, hours=60, streak=10),
+            LearningItem(category="coding", name="Rust", description="Memory-safe systems", progress=25, lessons=80, hours=35, streak=5),
+            LearningItem(category="coding", name="TypeScript", description="Full-stack development", progress=65, lessons=100, hours=50, streak=20),
+            LearningItem(category="subjects", name="Machine Learning", description="Deep learning fundamentals", progress=55, lessons=90, hours=45, streak=14),
+            LearningItem(category="subjects", name="Quantum Computing", description="Quantum algorithms", progress=20, lessons=60, hours=30, streak=3),
+            LearningItem(category="subjects", name="Economics", description="Macroeconomics principles", progress=40, lessons=50, hours=25, streak=8),
+            LearningItem(category="subjects", name="Philosophy", description="Logic and epistemology", progress=68, lessons=40, hours=20, streak=12),
+        ]
+        for item in defaults:
+            await db.learning.insert_one(item.model_dump())
+        items = [item.model_dump() for item in defaults]
+        if category:
+            items = [i for i in items if i["category"] == category]
+    return [LearningItem(**i) if isinstance(i, dict) else i for i in items]
+
+@api_router.post("/learning", response_model=LearningItem)
+async def create_learning_item(item: LearningItemCreate):
+    new_item = LearningItem(**item.model_dump())
+    await db.learning.insert_one(new_item.model_dump())
+    return new_item
+
+@api_router.put("/learning/{item_id}")
+async def update_learning_item(item_id: str, item: LearningItemCreate):
+    update_data = item.model_dump()
+    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    result = await db.learning.update_one({"id": item_id}, {"$set": update_data})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Learning item not found")
+    return {"message": "Learning item updated"}
+
+@api_router.delete("/learning/{item_id}")
+async def delete_learning_item(item_id: str):
+    result = await db.learning.delete_one({"id": item_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Learning item not found")
+    return {"message": "Learning item deleted"}
+
+@api_router.post("/learning/sync")
+async def sync_learning_from_sheets(items: List[LearningItemCreate]):
+    """Bulk sync endpoint for MCP to push Google Sheets data."""
+    synced = 0
+    for item_data in items:
+        data = item_data.model_dump()
+        if data.get("sheet_row_id"):
+            existing = await db.learning.find_one({"sheet_row_id": data["sheet_row_id"]}, {"_id": 0})
+            if existing:
+                data["updated_at"] = datetime.now(timezone.utc).isoformat()
+                await db.learning.update_one({"sheet_row_id": data["sheet_row_id"]}, {"$set": data})
+                synced += 1
+                continue
+        new_item = LearningItem(**data)
+        await db.learning.insert_one(new_item.model_dump())
+        synced += 1
+    return {"message": f"Synced {synced} learning items", "count": synced}
+
 # Include the router in the main app
 app.include_router(api_router)
 
