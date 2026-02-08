@@ -38,7 +38,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "bg-obsidian border p-4",
+        "bg-[#0A0A14] border p-4",
         getDecisionColor()
       )}
     >
@@ -70,7 +70,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
       </h3>
 
       {/* Rationale */}
-      <p className="text-xs text-zinc-500 mb-4 bg-void p-3 border border-zinc-900">
+      <p className="text-xs text-zinc-500 mb-4 bg-zinc-950 p-3 border border-zinc-900">
         <span className="text-zinc-600 block mb-1">RATIONALE:</span>
         {log.rationale}
       </p>
@@ -214,7 +214,7 @@ const CouncilLogs = () => {
         <button
           onClick={() => setFilter('all')}
           className={cn(
-            "bg-obsidian border p-3 text-left transition-colors",
+            "bg-[#0A0A14] border p-3 text-left transition-colors",
             filter === 'all' ? "border-terminal" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
@@ -224,7 +224,7 @@ const CouncilLogs = () => {
         <button
           onClick={() => setFilter('pending')}
           className={cn(
-            "bg-obsidian border p-3 text-left transition-colors",
+            "bg-[#0A0A14] border p-3 text-left transition-colors",
             filter === 'pending' ? "border-warning bg-warning/5" : "border-zinc-800 hover:border-zinc-700",
             pendingLogs.length > 0 && filter !== 'pending' && "border-warning/30"
           )}
@@ -240,7 +240,7 @@ const CouncilLogs = () => {
         <button
           onClick={() => setFilter('approved')}
           className={cn(
-            "bg-obsidian border p-3 text-left transition-colors",
+            "bg-[#0A0A14] border p-3 text-left transition-colors",
             filter === 'approved' ? "border-success bg-success/5" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
@@ -250,7 +250,7 @@ const CouncilLogs = () => {
         <button
           onClick={() => setFilter('rejected')}
           className={cn(
-            "bg-obsidian border p-3 text-left transition-colors",
+            "bg-[#0A0A14] border p-3 text-left transition-colors",
             filter === 'rejected' ? "border-failure bg-failure/5" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
@@ -260,7 +260,7 @@ const CouncilLogs = () => {
         <button
           onClick={() => setFilter('override')}
           className={cn(
-            "bg-obsidian border p-3 text-left transition-colors",
+            "bg-[#0A0A14] border p-3 text-left transition-colors",
             filter === 'override' ? "border-violet-500 bg-violet-500/5" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
@@ -303,7 +303,7 @@ const CouncilLogs = () => {
           />
         ))}
         {filteredLogs.length === 0 && (
-          <div className="col-span-2 text-center py-16 text-zinc-600 bg-obsidian border border-zinc-800">
+          <div className="col-span-2 text-center py-16 text-zinc-600 bg-[#0A0A14] border border-zinc-800">
             <ScrollText size={48} className="mx-auto mb-4 opacity-30" />
             <p className="font-mono text-sm">NO {filter.toUpperCase()} DECISIONS</p>
             <p className="text-xs mt-2">

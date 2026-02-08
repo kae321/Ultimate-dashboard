@@ -77,7 +77,7 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "bg-obsidian border p-4",
+        "bg-[#0A0A14] border p-4",
         rec.status === 'pending' ? colorClass : 'border-zinc-800 opacity-70'
       )}
     >
@@ -109,7 +109,7 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
 
       {/* ROI Estimate */}
       {rec.roi_estimate > 0 && (
-        <div className="flex items-center gap-2 mb-4 p-2 bg-void border border-zinc-900">
+        <div className="flex items-center gap-2 mb-4 p-2 bg-zinc-950 border border-zinc-900">
           <TrendingUp size={12} className="text-success" />
           <span className="text-[10px] text-zinc-600">EST. ROI</span>
           <span className="font-mono text-xs text-success">+{rec.roi_estimate}%</span>
@@ -255,7 +255,7 @@ const Recommendations = () => {
               ADD INTEL
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-obsidian border-zinc-800">
+          <DialogContent className="bg-[#0A0A14] border-zinc-800">
             <DialogHeader>
               <DialogTitle className="font-heading tracking-widest uppercase text-foreground">
                 NEW RECOMMENDATION
@@ -266,23 +266,23 @@ const Recommendations = () => {
                 placeholder="Title"
                 value={newRec.title}
                 onChange={(e) => setNewRec({ ...newRec, title: e.target.value })}
-                className="bg-void border-zinc-800 font-mono"
+                className="bg-zinc-950 border-zinc-800 font-mono"
               />
               <Textarea
                 placeholder="Description"
                 value={newRec.description}
                 onChange={(e) => setNewRec({ ...newRec, description: e.target.value })}
-                className="bg-void border-zinc-800 font-mono"
+                className="bg-zinc-950 border-zinc-800 font-mono"
               />
               <div className="grid grid-cols-2 gap-4">
                 <Select
                   value={newRec.domain}
                   onValueChange={(v) => setNewRec({ ...newRec, domain: v })}
                 >
-                  <SelectTrigger className="bg-void border-zinc-800">
+                  <SelectTrigger className="bg-zinc-950 border-zinc-800">
                     <SelectValue placeholder="Domain" />
                   </SelectTrigger>
-                  <SelectContent className="bg-obsidian border-zinc-800">
+                  <SelectContent className="bg-[#0A0A14] border-zinc-800">
                     <SelectItem value="finance">FINANCE</SelectItem>
                     <SelectItem value="habits">HABITS</SelectItem>
                     <SelectItem value="work">WORK</SelectItem>
@@ -294,10 +294,10 @@ const Recommendations = () => {
                   value={newRec.priority}
                   onValueChange={(v) => setNewRec({ ...newRec, priority: v })}
                 >
-                  <SelectTrigger className="bg-void border-zinc-800">
+                  <SelectTrigger className="bg-zinc-950 border-zinc-800">
                     <SelectValue placeholder="Priority" />
                   </SelectTrigger>
-                  <SelectContent className="bg-obsidian border-zinc-800">
+                  <SelectContent className="bg-[#0A0A14] border-zinc-800">
                     <SelectItem value="critical">CRITICAL</SelectItem>
                     <SelectItem value="high">HIGH</SelectItem>
                     <SelectItem value="medium">MEDIUM</SelectItem>
@@ -310,7 +310,7 @@ const Recommendations = () => {
                 type="number"
                 value={newRec.roi_estimate}
                 onChange={(e) => setNewRec({ ...newRec, roi_estimate: e.target.value })}
-                className="bg-void border-zinc-800 font-mono"
+                className="bg-zinc-950 border-zinc-800 font-mono"
               />
               <Button
                 onClick={handleCreate}
@@ -326,7 +326,7 @@ const Recommendations = () => {
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2">
         <div className={cn(
-          "bg-obsidian border p-3",
+          "bg-[#0A0A14] border p-3",
           pendingRecs.length > 0 ? "border-warning bg-warning/5" : "border-zinc-800"
         )}>
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PENDING</span>
@@ -337,12 +337,12 @@ const Recommendations = () => {
             {pendingRecs.length}
           </span>
         </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
+        <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">ACCEPTED</span>
           <span className="font-mono text-xl font-bold text-success">{acceptedRecs.length}</span>
         </div>
         <div className={cn(
-          "bg-obsidian border p-3",
+          "bg-[#0A0A14] border p-3",
           criticalRecs.length > 0 ? "border-failure bg-failure/5" : "border-zinc-800"
         )}>
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">CRITICAL</span>
@@ -353,7 +353,7 @@ const Recommendations = () => {
             {criticalRecs.length}
           </span>
         </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
+        <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">TOTAL</span>
           <span className="font-mono text-xl font-bold text-foreground">{recommendations.length}</span>
         </div>
@@ -386,7 +386,7 @@ const Recommendations = () => {
           />
         ))}
         {recommendations.length === 0 && (
-          <div className="col-span-2 text-center py-16 text-zinc-600 bg-obsidian border border-zinc-800">
+          <div className="col-span-2 text-center py-16 text-zinc-600 bg-[#0A0A14] border border-zinc-800">
             <Lightbulb size={48} className="mx-auto mb-4 opacity-30" />
             <p className="font-mono text-sm">NO RECOMMENDATIONS</p>
             <p className="text-xs mt-2">AI will generate recommendations based on your data</p>

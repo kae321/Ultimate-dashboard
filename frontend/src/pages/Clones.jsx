@@ -241,7 +241,7 @@ const Clones = () => {
               NEW CLONE
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-obsidian border-zinc-800">
+          <DialogContent className="bg-[#0A0A14] border-zinc-800">
             <DialogHeader>
               <DialogTitle className="font-heading tracking-widest uppercase text-violet-400">
                 CREATE CLONE
@@ -252,16 +252,16 @@ const Clones = () => {
                 placeholder="Clone name"
                 value={newClone.name}
                 onChange={(e) => setNewClone({ ...newClone, name: e.target.value })}
-                className="bg-void border-zinc-800 font-mono"
+                className="bg-zinc-950 border-zinc-800 font-mono"
               />
               <Select
                 value={newClone.role}
                 onValueChange={(v) => setNewClone({ ...newClone, role: v })}
               >
-                <SelectTrigger className="bg-void border-zinc-800">
+                <SelectTrigger className="bg-zinc-950 border-zinc-800">
                   <SelectValue placeholder="Role" />
                 </SelectTrigger>
-                <SelectContent className="bg-obsidian border-zinc-800">
+                <SelectContent className="bg-[#0A0A14] border-zinc-800">
                   <SelectItem value="behavioral_analyst">BEHAVIORAL ANALYST</SelectItem>
                   <SelectItem value="task_optimizer">TASK OPTIMIZER</SelectItem>
                   <SelectItem value="schedule_guardian">SCHEDULE GUARDIAN</SelectItem>
@@ -273,7 +273,7 @@ const Clones = () => {
                 placeholder="Description (optional)"
                 value={newClone.description}
                 onChange={(e) => setNewClone({ ...newClone, description: e.target.value })}
-                className="bg-void border-zinc-800 font-mono"
+                className="bg-zinc-950 border-zinc-800 font-mono"
               />
               <Button
                 onClick={handleCreate}
@@ -288,19 +288,19 @@ const Clones = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-obsidian border border-zinc-800 p-3">
+        <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">TOTAL CLONES</span>
           <span className="font-mono text-xl font-bold text-foreground">{clones.length}</span>
         </div>
-        <div className="bg-obsidian border border-success/30 bg-success/5 p-3">
+        <div className="bg-[#0A0A14] border border-success/30 bg-success/5 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">ACTIVE</span>
           <span className="font-mono text-xl font-bold text-success">{activeClones.length}</span>
         </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
+        <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">INACTIVE</span>
           <span className="font-mono text-xl font-bold text-zinc-600">{clones.length - activeClones.length}</span>
         </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
+        <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">AVG PERFORMANCE</span>
           <span className="font-mono text-xl font-bold text-terminal">
             {clones.length > 0 
@@ -321,7 +321,7 @@ const Clones = () => {
           />
         ))}
         {clones.length === 0 && (
-          <div className="col-span-3 text-center py-16 text-zinc-600 bg-obsidian border border-zinc-800">
+          <div className="col-span-3 text-center py-16 text-zinc-600 bg-[#0A0A14] border border-zinc-800">
             <Bot size={48} className="mx-auto mb-4 opacity-30" />
             <p className="font-mono text-sm">NO CLONES DEPLOYED</p>
             <p className="text-xs mt-2">Create clones to automate analysis and enforcement</p>
@@ -330,7 +330,7 @@ const Clones = () => {
       </div>
 
       {/* Info Box */}
-      <div className="bg-obsidian border border-zinc-800 p-4">
+      <div className="bg-[#0A0A14] border border-zinc-800 p-4">
         <h3 className="font-heading text-xs tracking-widest uppercase text-zinc-500 mb-3">
           CLONE ROLES
         </h3>
