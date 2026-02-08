@@ -335,10 +335,29 @@ const StartupCard = ({ startup, onDecision, onDelete, onStatusChange }) => {
             <h3 className="font-heading text-xl uppercase tracking-wider text-foreground">
               {startup.name}
             </h3>
-            <div className="flex items-center gap-2 mt-1">
-              <span className={cn("text-[10px] uppercase px-2 py-0.5", getStatusBadge())}>
-                {startup.status}
-              </span>
+            <div className="mt-2">
+              <Select
+                value={startup.status}
+                onValueChange={(val) => onStatusChange(startup.id, val)}
+              >
+                <SelectTrigger 
+                  className="h-7 w-[140px] bg-zinc-900/60 border-zinc-800 text-[10px] uppercase tracking-wider font-mono"
+                  data-testid={`startup-stage-select-${startup.id}`}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-zinc-900 border-zinc-800">
+                  {stageOptions.map(opt => (
+                    <SelectItem 
+                      key={opt.value} 
+                      value={opt.value} 
+                      className={cn("text-[10px] uppercase tracking-wider font-mono", opt.color)}
+                    >
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <StatusLight status={startup.go_no_go} />
