@@ -44,7 +44,7 @@ const domainColors = {
   finance: 'border-terminal/30 bg-terminal/5',
   habits: 'border-violet-500/30 bg-violet-500/5',
   work: 'border-blue-500/30 bg-blue-500/5',
-  startup: 'border-success/30 bg-success/5',
+  startup: 'border-green-500/30 bg-success/5',
   general: 'border-zinc-700 bg-zinc-900/50',
 };
 
@@ -54,8 +54,8 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
 
   const getPriorityBadge = () => {
     const colors = {
-      critical: 'bg-failure/20 text-failure border-failure/30',
-      high: 'bg-warning/20 text-warning border-warning/30',
+      critical: 'bg-failure/20 text-pink-400 border-failure/30',
+      high: 'bg-warning/20 text-amber-400 border-warning/30',
       medium: 'bg-zinc-700 text-zinc-300 border-zinc-600',
       low: 'bg-zinc-800 text-zinc-500 border-zinc-700',
     };
@@ -64,10 +64,10 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
 
   const getStatusBadge = () => {
     const colors = {
-      pending: 'bg-warning/20 text-warning',
-      accepted: 'bg-success/20 text-success',
-      rejected: 'bg-failure/20 text-failure',
-      implemented: 'bg-terminal/20 text-terminal',
+      pending: 'bg-warning/20 text-amber-400',
+      accepted: 'bg-success/20 text-green-400',
+      rejected: 'bg-failure/20 text-pink-400',
+      implemented: 'bg-terminal/20 text-cyan-400',
     };
     return colors[rec.status] || colors.pending;
   };
@@ -110,9 +110,9 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
       {/* ROI Estimate */}
       {rec.roi_estimate > 0 && (
         <div className="flex items-center gap-2 mb-4 p-2 bg-zinc-950 border border-zinc-900">
-          <TrendingUp size={12} className="text-success" />
+          <TrendingUp size={12} className="text-green-400" />
           <span className="text-[10px] text-zinc-600">EST. ROI</span>
-          <span className="font-mono text-xs text-success">+{rec.roi_estimate}%</span>
+          <span className="font-mono text-xs text-green-400">+{rec.roi_estimate}%</span>
         </div>
       )}
 
@@ -122,7 +122,7 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
           <Button
             size="sm"
             onClick={() => onAccept(rec.id)}
-            className="flex-1 bg-success/20 border border-success/50 text-success hover:bg-success/30 h-8"
+            className="flex-1 bg-success/20 border border-green-500/50 text-green-400 hover:bg-success/30 h-8"
             data-testid={`rec-accept-${rec.id}`}
           >
             <Check size={12} className="mr-1" />
@@ -131,7 +131,7 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
           <Button
             size="sm"
             onClick={() => onReject(rec.id)}
-            className="flex-1 bg-failure/20 border border-failure/50 text-failure hover:bg-failure/30 h-8"
+            className="flex-1 bg-failure/20 border border-failure/50 text-pink-400 hover:bg-failure/30 h-8"
             data-testid={`rec-reject-${rec.id}`}
           >
             <X size={12} className="mr-1" />
@@ -332,14 +332,14 @@ const Recommendations = () => {
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PENDING</span>
           <span className={cn(
             "font-mono text-xl font-bold",
-            pendingRecs.length > 0 ? "text-warning" : "text-zinc-600"
+            pendingRecs.length > 0 ? "text-amber-400" : "text-zinc-600"
           )}>
             {pendingRecs.length}
           </span>
         </div>
         <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">ACCEPTED</span>
-          <span className="font-mono text-xl font-bold text-success">{acceptedRecs.length}</span>
+          <span className="font-mono text-xl font-bold text-green-400">{acceptedRecs.length}</span>
         </div>
         <div className={cn(
           "bg-[#0A0A14] border p-3",
@@ -348,7 +348,7 @@ const Recommendations = () => {
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">CRITICAL</span>
           <span className={cn(
             "font-mono text-xl font-bold",
-            criticalRecs.length > 0 ? "text-failure" : "text-zinc-600"
+            criticalRecs.length > 0 ? "text-pink-400" : "text-zinc-600"
           )}>
             {criticalRecs.length}
           </span>
@@ -366,9 +366,9 @@ const Recommendations = () => {
           animate={{ opacity: 1 }}
           className="p-4 border border-failure bg-failure/5 flex items-center gap-4 alert-critical"
         >
-          <AlertTriangle size={18} className="text-failure" />
+          <AlertTriangle size={18} className="text-pink-400" />
           <div className="flex-1">
-            <span className="font-mono text-xs text-failure uppercase">
+            <span className="font-mono text-xs text-pink-400 uppercase">
               {criticalRecs.length} CRITICAL RECOMMENDATION{criticalRecs.length > 1 ? 'S' : ''} AWAITING DECISION
             </span>
           </div>

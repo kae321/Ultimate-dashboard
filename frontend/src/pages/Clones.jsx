@@ -351,7 +351,7 @@ const Clones = () => {
             <p className="text-zinc-600 mt-1">Protects time blocks and enforces boundaries</p>
           </div>
           <div>
-            <Eye size={14} className="text-warning mb-1" />
+            <Eye size={14} className="text-amber-400 mb-1" />
             <span className="text-zinc-400">Habit Enforcer</span>
             <p className="text-zinc-600 mt-1">Tracks habits and prevents decay</p>
           </div>
