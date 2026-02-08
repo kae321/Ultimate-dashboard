@@ -292,9 +292,9 @@ const Clones = () => {
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">TOTAL CLONES</span>
           <span className="font-mono text-xl font-bold text-foreground">{clones.length}</span>
         </div>
-        <div className="bg-[#0A0A14] border border-success/30 bg-success/5 p-3">
+        <div className="bg-[#0A0A14] border border-green-500/30 bg-green-500/5 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">ACTIVE</span>
-          <span className="font-mono text-xl font-bold text-success">{activeClones.length}</span>
+          <span className="font-mono text-xl font-bold text-green-400">{activeClones.length}</span>
         </div>
         <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">INACTIVE</span>
@@ -302,7 +302,7 @@ const Clones = () => {
         </div>
         <div className="bg-[#0A0A14] border border-zinc-800 p-3">
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">AVG PERFORMANCE</span>
-          <span className="font-mono text-xl font-bold text-terminal">
+          <span className="font-mono text-xl font-bold text-cyan-400">
             {clones.length > 0 
               ? Math.round(clones.reduce((sum, c) => sum + (c.performance_score || 100), 0) / clones.length)
               : 0}%
@@ -346,7 +346,7 @@ const Clones = () => {
             <p className="text-zinc-600 mt-1">Prioritizes and schedules tasks</p>
           </div>
           <div>
-            <Shield size={14} className="text-success mb-1" />
+            <Shield size={14} className="text-green-400 mb-1" />
             <span className="text-zinc-400">Schedule Guardian</span>
             <p className="text-zinc-600 mt-1">Protects time blocks and enforces boundaries</p>
           </div>
@@ -356,7 +356,7 @@ const Clones = () => {
             <p className="text-zinc-600 mt-1">Tracks habits and prevents decay</p>
           </div>
           <div>
-            <Activity size={14} className="text-terminal mb-1" />
+            <Activity size={14} className="text-cyan-400 mb-1" />
             <span className="text-zinc-400">Finance Monitor</span>
             <p className="text-zinc-600 mt-1">Tracks spending and alerts on anomalies</p>
           </div>
