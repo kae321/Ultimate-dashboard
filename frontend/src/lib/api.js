@@ -81,4 +81,14 @@ export const getRecommendations = () => api.get('/recommendations');
 export const createRecommendation = (data) => api.post('/recommendations', null, { params: data });
 export const updateRecommendationStatus = (id, status) => api.put(`/recommendations/${id}/status/${status}`);
 
+// Learning
+export const getLearningItems = (category) => api.get('/learning', { params: category ? { category } : {} });
+export const createLearningItem = (data) => api.post('/learning', data);
+export const updateLearningItem = (id, data) => api.put(`/learning/${id}`, data);
+export const deleteLearningItem = (id) => api.delete(`/learning/${id}`);
+export const syncLearningFromSheets = (items) => api.post('/learning/sync', items);
+
+// Startup Status
+export const updateStartupStatus = (id, status) => api.put(`/startups/${id}/status/${status}`);
+
 export default api;
