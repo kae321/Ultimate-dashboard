@@ -42,9 +42,9 @@ const roleIcons = {
 const roleColors = {
   behavioral_analyst: 'text-violet-400 bg-violet-900/20 border-violet-900/50',
   task_optimizer: 'text-blue-400 bg-blue-900/20 border-blue-900/50',
-  schedule_guardian: 'text-success bg-success/20 border-success/50',
-  habit_enforcer: 'text-warning bg-warning/20 border-warning/50',
-  finance_monitor: 'text-terminal bg-terminal/20 border-terminal/50',
+  schedule_guardian: 'text-green-400 bg-green-900/20 border-green-900/50',
+  habit_enforcer: 'text-amber-400 bg-amber-900/20 border-amber-900/50',
+  finance_monitor: 'text-cyan-400 bg-cyan-900/20 border-cyan-900/50',
 };
 
 const CloneCard = ({ clone, onToggle, onDelete }) => {
@@ -56,13 +56,13 @@ const CloneCard = ({ clone, onToggle, onDelete }) => {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       className={cn(
-        "bg-obsidian border p-4 relative overflow-hidden",
+        "glass-card p-4 relative overflow-hidden",
         clone.is_active ? "border-zinc-700" : "border-zinc-900 opacity-60"
       )}
     >
       {/* Active glow */}
       {clone.is_active && (
-        <div className="absolute top-0 right-0 w-2 h-2 bg-success m-2" />
+        <div className="absolute top-0 right-0 w-2 h-2 bg-green-400 m-2" />
       )}
 
       {/* Header */}
