@@ -580,5 +580,222 @@ class TestRecommendationsEndpoints:
         print("✓ Recommendation status updated to accepted")
 
 
+class TestLearningEndpoints:
+    """Learning CRUD tests - NEW for Google Sheets MCP sync"""
+    
+    created_learning_id = None
+    
+    def test_get_all_learning_items(self):
+        """Test GET /api/learning - returns all learning items"""
+        response = requests.get(f"{API_URL}/learning")
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        assert len(data) > 0, "Learning collection should have seeded data"
+        # Verify structure
+        first_item = data[0]
+        assert 'id' in first_item
+        assert 'category' in first_item
+        assert 'name' in first_item
+        assert 'progress' in first_item
+        assert 'lessons' in first_item
+        assert 'hours' in first_item
+        assert 'streak' in first_item
+        print(f"✓ Retrieved {len(data)} learning items")
+    
+    def test_get_learning_items_by_category_music(self):
+        """Test GET /api/learning?category=music - returns only music items"""
+        response = requests.get(f"{API_URL}/learning", params={"category": "music"})
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        # All items should be music category
+        for item in data:
+            assert item['category'] == 'music', f"Expected music, got {item['category']}"
+        print(f"✓ Retrieved {len(data)} music learning items")
+    
+    def test_get_learning_items_by_category_languages(self):
+        """Test GET /api/learning?category=languages - returns only language items"""
+        response = requests.get(f"{API_URL}/learning", params={"category": "languages"})
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        for item in data:
+            assert item['category'] == 'languages'
+        print(f"✓ Retrieved {len(data)} language learning items")
+    
+    def test_get_learning_items_by_category_coding(self):
+        """Test GET /api/learning?category=coding - returns only coding items"""
+        response = requests.get(f"{API_URL}/learning", params={"category": "coding"})
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        for item in data:
+            assert item['category'] == 'coding'
+        print(f"✓ Retrieved {len(data)} coding learning items")
+    
+    def test_get_learning_items_by_category_subjects(self):
+        """Test GET /api/learning?category=subjects - returns only subject items"""
+        response = requests.get(f"{API_URL}/learning", params={"category": "subjects"})
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        for item in data:
+            assert item['category'] == 'subjects'
+        print(f"✓ Retrieved {len(data)} subject learning items")
+    
+    def test_create_learning_item(self):
+        """Test POST /api/learning - creates a new learning item"""
+        payload = {
+            "category": "coding",
+            "name": "TEST_Kotlin",
+            "description": "Android development language",
+            "progress": 25,
+            "lessons": 50,
+            "hours": 30,
+            "streak": 10
+        }
+        response = requests.post(f"{API_URL}/learning", json=payload)
+        assert response.status_code == 200
+        data = response.json()
+        assert data['name'] == payload['name']
+        assert data['category'] == payload['category']
+        assert data['progress'] == payload['progress']
+        assert 'id' in data
+        TestLearningEndpoints.created_learning_id = data['id']
+        print(f"✓ Created learning item: {data['name']}")
+    
+    def test_create_learning_item_verify_persistence(self):
+        """Verify created item appears in GET response"""
+        if not TestLearningEndpoints.created_learning_id:
+            pytest.skip("No learning item created")
+        
+        response = requests.get(f"{API_URL}/learning", params={"category": "coding"})
+        assert response.status_code == 200
+        data = response.json()
+        item_names = [item['name'] for item in data]
+        assert 'TEST_Kotlin' in item_names, "Created item should appear in list"
+        print("✓ Learning item persisted and appears in GET response")
+    
+    def test_sync_learning_from_sheets(self):
+        """Test POST /api/learning/sync - bulk sync endpoint for MCP"""
+        payload = [
+            {
+                "category": "languages",
+                "name": "TEST_Portuguese",
+                "description": "Brazilian Portuguese",
+                "progress": 5,
+                "lessons": 20,
+                "hours": 10,
+                "streak": 2,
+                "source": "google_sheets",
+                "sheet_row_id": "test_row_123"
+            },
+            {
+                "category": "music",
+                "name": "TEST_Drums",
+                "description": "Rock drumming basics",
+                "progress": 15,
+                "lessons": 25,
+                "hours": 12,
+                "streak": 4,
+                "source": "google_sheets",
+                "sheet_row_id": "test_row_456"
+            }
+        ]
+        response = requests.post(f"{API_URL}/learning/sync", json=payload)
+        assert response.status_code == 200
+        data = response.json()
+        assert data['count'] == 2
+        assert 'Synced 2' in data['message']
+        print(f"✓ Bulk synced {data['count']} learning items")
+    
+    def test_delete_learning_item(self):
+        """Test DELETE /api/learning/{id}"""
+        if not TestLearningEndpoints.created_learning_id:
+            pytest.skip("No learning item to delete")
+        
+        response = requests.delete(f"{API_URL}/learning/{TestLearningEndpoints.created_learning_id}")
+        assert response.status_code == 200
+        print("✓ Learning item deleted")
+
+
+class TestStartupStatusEndpoint:
+    """Tests for new startup status endpoint - editable stage dropdown feature"""
+    
+    test_startup_id = None
+    
+    def test_get_startup_for_status_test(self):
+        """Get existing startup ID for status tests"""
+        response = requests.get(f"{API_URL}/startups")
+        assert response.status_code == 200
+        data = response.json()
+        if data:
+            TestStartupStatusEndpoint.test_startup_id = data[0]['id']
+            print(f"✓ Using startup: {data[0]['name']} (id: {data[0]['id'][:8]}...)")
+        else:
+            pytest.skip("No startups in database")
+    
+    def test_update_startup_status_to_building(self):
+        """Test PUT /api/startups/{id}/status/building"""
+        if not TestStartupStatusEndpoint.test_startup_id:
+            pytest.skip("No startup available")
+        
+        response = requests.put(f"{API_URL}/startups/{TestStartupStatusEndpoint.test_startup_id}/status/building")
+        assert response.status_code == 200
+        data = response.json()
+        assert 'building' in data['message']
+        print("✓ Startup status updated to building")
+    
+    def test_verify_startup_status_persisted(self):
+        """Verify the status change was persisted"""
+        if not TestStartupStatusEndpoint.test_startup_id:
+            pytest.skip("No startup available")
+        
+        response = requests.get(f"{API_URL}/startups")
+        assert response.status_code == 200
+        data = response.json()
+        startup = next((s for s in data if s['id'] == TestStartupStatusEndpoint.test_startup_id), None)
+        assert startup is not None
+        assert startup['status'] == 'building', f"Expected 'building', got '{startup['status']}'"
+        print("✓ Startup status persisted as 'building'")
+    
+    def test_update_startup_status_to_scaling(self):
+        """Test PUT /api/startups/{id}/status/scaling"""
+        if not TestStartupStatusEndpoint.test_startup_id:
+            pytest.skip("No startup available")
+        
+        response = requests.put(f"{API_URL}/startups/{TestStartupStatusEndpoint.test_startup_id}/status/scaling")
+        assert response.status_code == 200
+        print("✓ Startup status updated to scaling")
+    
+    def test_update_startup_status_to_pivot(self):
+        """Test PUT /api/startups/{id}/status/pivot"""
+        if not TestStartupStatusEndpoint.test_startup_id:
+            pytest.skip("No startup available")
+        
+        response = requests.put(f"{API_URL}/startups/{TestStartupStatusEndpoint.test_startup_id}/status/pivot")
+        assert response.status_code == 200
+        print("✓ Startup status updated to pivot")
+    
+    def test_update_startup_status_invalid(self):
+        """Test PUT /api/startups/{id}/status/{invalid} returns 400"""
+        if not TestStartupStatusEndpoint.test_startup_id:
+            pytest.skip("No startup available")
+        
+        response = requests.put(f"{API_URL}/startups/{TestStartupStatusEndpoint.test_startup_id}/status/invalid_status")
+        assert response.status_code == 400
+        print("✓ Invalid status correctly rejected with 400")
+    
+    def test_update_startup_status_restore_ideation(self):
+        """Restore startup to ideation status"""
+        if not TestStartupStatusEndpoint.test_startup_id:
+            pytest.skip("No startup available")
+        
+        response = requests.put(f"{API_URL}/startups/{TestStartupStatusEndpoint.test_startup_id}/status/ideation")
+        assert response.status_code == 200
+        print("✓ Startup status restored to ideation")
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])
