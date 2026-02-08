@@ -17,8 +17,8 @@ import { Button } from '@/components/ui/button';
 const CouncilLogCard = ({ log, onApprove, onReject }) => {
   const getDecisionColor = () => {
     switch (log.decision) {
-      case 'approved': return 'border-success/30 bg-success/5';
-      case 'rejected': return 'border-failure/30 bg-failure/5';
+      case 'approved': return 'border-green-500/30 bg-success/5';
+      case 'rejected': return 'border-pink-500/30 bg-failure/5';
       case 'escalated': return 'border-warning/30 bg-warning/5';
       default: return 'border-zinc-700 bg-zinc-900/50';
     }
@@ -28,7 +28,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
     const colors = {
       domain: 'bg-blue-900/30 text-blue-400',
       meta: 'bg-violet-900/30 text-violet-400',
-      chief_of_staff: 'bg-terminal/20 text-terminal',
+      chief_of_staff: 'bg-terminal/20 text-cyan-400',
     };
     return colors[log.council_type] || colors.domain;
   };
@@ -55,9 +55,9 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
         </div>
         <span className={cn(
           "text-[10px] uppercase px-2 py-0.5",
-          log.decision === 'approved' ? 'bg-success/20 text-success' :
-          log.decision === 'rejected' ? 'bg-failure/20 text-failure' :
-          log.decision === 'escalated' ? 'bg-warning/20 text-warning' :
+          log.decision === 'approved' ? 'bg-success/20 text-green-400' :
+          log.decision === 'rejected' ? 'bg-failure/20 text-pink-400' :
+          log.decision === 'escalated' ? 'bg-warning/20 text-amber-400' :
           'bg-zinc-700 text-zinc-400'
         )}>
           {log.decision}
@@ -81,7 +81,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
           <span className="text-[10px] text-zinc-600">EST. ROI IMPACT:</span>
           <span className={cn(
             "font-mono text-xs",
-            log.roi_impact >= 0 ? 'text-success' : 'text-failure'
+            log.roi_impact >= 0 ? 'text-green-400' : 'text-pink-400'
           )}>
             {log.roi_impact >= 0 ? '+' : ''}{log.roi_impact}%
           </span>
@@ -91,8 +91,8 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
       {/* User Override Warning */}
       {log.user_override && (
         <div className="flex items-center gap-2 mb-4 p-2 bg-warning/10 border border-warning/30">
-          <AlertTriangle size={12} className="text-warning" />
-          <span className="text-[10px] text-warning">USER OVERRIDE APPLIED</span>
+          <AlertTriangle size={12} className="text-amber-400" />
+          <span className="text-[10px] text-amber-400">USER OVERRIDE APPLIED</span>
         </div>
       )}
 
@@ -102,7 +102,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
           <Button
             size="sm"
             onClick={() => onApprove(log.id)}
-            className="flex-1 bg-success/20 border border-success/50 text-success hover:bg-success/30 h-8"
+            className="flex-1 bg-success/20 border border-green-500/50 text-green-400 hover:bg-success/30 h-8"
             data-testid={`council-approve-${log.id}`}
           >
             <Check size={12} className="mr-1" />
@@ -111,7 +111,7 @@ const CouncilLogCard = ({ log, onApprove, onReject }) => {
           <Button
             size="sm"
             onClick={() => onReject(log.id)}
-            className="flex-1 bg-failure/20 border border-failure/50 text-failure hover:bg-failure/30 h-8"
+            className="flex-1 bg-failure/20 border border-pink-500/50 text-pink-400 hover:bg-failure/30 h-8"
             data-testid={`council-reject-${log.id}`}
           >
             <X size={12} className="mr-1" />
@@ -232,7 +232,7 @@ const CouncilLogs = () => {
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PENDING</span>
           <span className={cn(
             "font-mono text-xl font-bold",
-            pendingLogs.length > 0 ? "text-warning" : "text-zinc-600"
+            pendingLogs.length > 0 ? "text-amber-400" : "text-zinc-600"
           )}>
             {pendingLogs.length}
           </span>
@@ -241,21 +241,21 @@ const CouncilLogs = () => {
           onClick={() => setFilter('approved')}
           className={cn(
             "bg-[#0A0A14] border p-3 text-left transition-colors",
-            filter === 'approved' ? "border-success bg-success/5" : "border-zinc-800 hover:border-zinc-700"
+            filter === 'approved' ? "border-green-500 bg-success/5" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">APPROVED</span>
-          <span className="font-mono text-xl font-bold text-success">{approvedLogs.length}</span>
+          <span className="font-mono text-xl font-bold text-green-400">{approvedLogs.length}</span>
         </button>
         <button
           onClick={() => setFilter('rejected')}
           className={cn(
             "bg-[#0A0A14] border p-3 text-left transition-colors",
-            filter === 'rejected' ? "border-failure bg-failure/5" : "border-zinc-800 hover:border-zinc-700"
+            filter === 'rejected' ? "border-pink-500 bg-failure/5" : "border-zinc-800 hover:border-zinc-700"
           )}
         >
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">REJECTED</span>
-          <span className="font-mono text-xl font-bold text-failure">{rejectedLogs.length}</span>
+          <span className="font-mono text-xl font-bold text-pink-400">{rejectedLogs.length}</span>
         </button>
         <button
           onClick={() => setFilter('override')}
@@ -276,16 +276,16 @@ const CouncilLogs = () => {
           animate={{ opacity: 1 }}
           className="p-4 border border-warning bg-warning/5 flex items-center gap-4"
         >
-          <Clock size={18} className="text-warning" />
+          <Clock size={18} className="text-amber-400" />
           <div className="flex-1">
-            <span className="font-mono text-xs text-warning uppercase">
+            <span className="font-mono text-xs text-amber-400 uppercase">
               {pendingLogs.length} DECISION{pendingLogs.length > 1 ? 'S' : ''} AWAITING APPROVAL
             </span>
           </div>
           <Button
             size="sm"
             onClick={() => setFilter('pending')}
-            className="bg-warning/20 border border-warning/50 text-warning hover:bg-warning/30 h-8"
+            className="bg-warning/20 border border-warning/50 text-amber-400 hover:bg-warning/30 h-8"
           >
             VIEW PENDING
           </Button>
