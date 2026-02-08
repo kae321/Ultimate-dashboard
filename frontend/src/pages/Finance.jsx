@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   TrendingUp,
   TrendingDown,
@@ -7,6 +7,8 @@ import {
   Trash2,
   AlertTriangle,
   DollarSign,
+  X,
+  ChevronRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getFinanceEntries, createFinanceEntry, deleteFinanceEntry } from '@/lib/api';
@@ -28,11 +30,207 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ResponsiveSankey } from '@nivo/sankey';
+import { ResponsiveLine } from '@nivo/line';
+
+// Kanban Card Component for Asset/Liability breakdown
+const KanbanBreakdown = ({ entries, category, onClose, onDelete }) => {
+  const groupedEntries = entries.reduce((acc, entry) => {
+    const type = entry.risk_level || 'low';
+    if (!acc[type]) acc[type] = [];
+    acc[type].push(entry);
+    return acc;
+  }, {});
+
+  const columns = ['low', 'medium', 'high', 'critical'];
+  const columnLabels = {
+    low: 'LOW RISK',
+    medium: 'MEDIUM RISK', 
+    high: 'HIGH RISK',
+    critical: 'CRITICAL'
+  };
+  const columnColors = {
+    low: 'border-cyan-500/30',
+    medium: 'border-amber-500/30',
+    high: 'border-orange-500/30',
+    critical: 'border-pink-500/30'
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-8 bg-black/60 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div 
+        className="w-full max-w-6xl glass-card p-6 max-h-[80vh] overflow-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="font-heading text-2xl uppercase tracking-wider neon-text-cyan">
+            {category.toUpperCase()} BREAKDOWN
+          </h2>
+          <button onClick={onClose} className="p-2 hover:bg-zinc-800 transition-colors">
+            <X size={20} className="text-zinc-400" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-4 gap-4">
+          {columns.map((col) => (
+            <div key={col} className={cn("border p-4 glass-card", columnColors[col])}>
+              <h3 className="font-heading text-xs uppercase tracking-widest text-zinc-400 mb-4">
+                {columnLabels[col]}
+              </h3>
+              <div className="space-y-3">
+                {(groupedEntries[col] || []).map((entry) => (
+                  <motion.div
+                    key={entry.id}
+                    layout
+                    className="kanban-card p-3"
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <span className="text-sm text-zinc-200">{entry.name}</span>
+                      <button
+                        onClick={() => onDelete(entry.id)}
+                        className="p-1 hover:bg-pink-500/20 text-zinc-600 hover:text-pink-400"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                    <span className={cn(
+                      "font-mono text-lg font-bold",
+                      category === 'asset' ? 'text-cyan-400' : 'text-pink-400'
+                    )}>
+                      ${entry.amount.toLocaleString()}
+                    </span>
+                    {entry.notes && (
+                      <p className="text-[10px] text-zinc-600 mt-2">{entry.notes}</p>
+                    )}
+                  </motion.div>
+                ))}
+                {(!groupedEntries[col] || groupedEntries[col].length === 0) && (
+                  <div className="text-center py-4 text-zinc-700 text-xs">
+                    No items
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Sankey Chart for Financial Flow
+const FinancialSankey = ({ entries }) => {
+  const assets = entries.filter(e => e.category === 'asset');
+  const liabilities = entries.filter(e => e.category === 'liability');
+  const income = entries.filter(e => e.category === 'income');
+  const expenses = entries.filter(e => e.category === 'expense');
+
+  const nodes = [
+    { id: 'Income' },
+    { id: 'Assets' },
+    { id: 'Expenses' },
+    { id: 'Liabilities' },
+    { id: 'Net Worth' },
+  ];
+
+  const totalIncome = income.reduce((s, e) => s + e.amount, 0);
+  const totalAssets = assets.reduce((s, e) => s + e.amount, 0);
+  const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
+  const totalLiabilities = liabilities.reduce((s, e) => s + e.amount, 0);
+
+  const links = [];
+  if (totalIncome > 0) {
+    links.push({ source: 'Income', target: 'Assets', value: Math.max(totalIncome * 0.6, 1) });
+    links.push({ source: 'Income', target: 'Expenses', value: Math.max(totalIncome * 0.4, 1) });
+  }
+  if (totalAssets > 0) {
+    links.push({ source: 'Assets', target: 'Net Worth', value: Math.max(totalAssets, 1) });
+  }
+  if (totalLiabilities > 0) {
+    links.push({ source: 'Liabilities', target: 'Expenses', value: Math.max(totalLiabilities * 0.1, 1) });
+  }
+
+  if (links.length === 0) {
+    return (
+      <div className="h-full flex items-center justify-center text-zinc-600 text-sm">
+        Add financial entries to see flow visualization
+      </div>
+    );
+  }
+
+  return (
+    <ResponsiveSankey
+      data={{ nodes, links }}
+      margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
+      align="justify"
+      colors={['#00fff9', '#ff00ff', '#EAB308', '#EF4444', '#22c55e']}
+      nodeOpacity={1}
+      nodeThickness={18}
+      nodeInnerPadding={3}
+      nodeBorderWidth={0}
+      linkOpacity={0.3}
+      linkHoverOpacity={0.6}
+      linkContract={3}
+      enableLinkGradient={true}
+      labelPosition="outside"
+      labelOrientation="horizontal"
+      labelPadding={16}
+      labelTextColor="#E4E4E7"
+      theme={{
+        labels: { text: { fontSize: 11, fontFamily: 'JetBrains Mono' } },
+        tooltip: { container: { background: '#0A0A0A', border: '1px solid #27272A' } }
+      }}
+    />
+  );
+};
+
+// Trend Line Chart
+const TrendChart = ({ data, title }) => {
+  const chartData = [{
+    id: title,
+    data: data.map((value, index) => ({ x: `Day ${index + 1}`, y: value }))
+  }];
+
+  return (
+    <ResponsiveLine
+      data={chartData}
+      margin={{ top: 10, right: 20, bottom: 30, left: 50 }}
+      xScale={{ type: 'point' }}
+      yScale={{ type: 'linear', min: 'auto', max: 'auto' }}
+      curve="monotoneX"
+      axisBottom={{ tickSize: 0, tickPadding: 10 }}
+      axisLeft={{ tickSize: 0, tickPadding: 10 }}
+      enableGridX={false}
+      gridYValues={5}
+      colors={['#00fff9']}
+      lineWidth={2}
+      pointSize={6}
+      pointColor="#030308"
+      pointBorderWidth={2}
+      pointBorderColor="#00fff9"
+      enableArea={true}
+      areaOpacity={0.1}
+      theme={{
+        axis: { ticks: { text: { fill: '#71717A', fontSize: 10 } } },
+        grid: { line: { stroke: 'rgba(0, 255, 249, 0.1)' } },
+        crosshair: { line: { stroke: '#00fff9' } },
+        tooltip: { container: { background: '#0A0A0A', border: '1px solid rgba(0, 255, 249, 0.2)' } }
+      }}
+    />
+  );
+};
 
 const Finance = () => {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [kanbanView, setKanbanView] = useState(null); // 'asset' or 'liability'
   const [newEntry, setNewEntry] = useState({
     category: 'asset',
     name: '',
@@ -97,11 +295,14 @@ const Finance = () => {
   const netWorth = totalAssets - totalLiabilities;
   const cashFlow = totalIncome - totalExpenses;
 
+  // Mock trend data
+  const trendData = [netWorth * 0.85, netWorth * 0.88, netWorth * 0.92, netWorth * 0.95, netWorth * 0.97, netWorth, netWorth * 1.02];
+
   const getRiskColor = (risk) => {
     switch (risk) {
-      case 'critical': return 'text-failure';
-      case 'high': return 'text-warning';
-      case 'medium': return 'text-terminal';
+      case 'critical': return 'text-pink-400';
+      case 'high': return 'text-orange-400';
+      case 'medium': return 'text-amber-400';
       default: return 'text-zinc-500';
     }
   };
@@ -109,42 +310,53 @@ const Finance = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="font-mono text-zinc-500">LOADING FINANCIAL DATA...</div>
+        <div className="font-mono text-cyan-400 neon-text-cyan">LOADING FINANCIAL DATA...</div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6" data-testid="finance-terminal">
+      {/* Kanban Overlay */}
+      <AnimatePresence>
+        {kanbanView && (
+          <KanbanBreakdown
+            entries={kanbanView === 'asset' ? assets : liabilities}
+            category={kanbanView}
+            onClose={() => setKanbanView(null)}
+            onDelete={handleDelete}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-black tracking-tight uppercase text-foreground">
+          <h1 className="font-heading text-3xl font-black tracking-tight uppercase neon-text-cyan">
             FINANCE TERMINAL
           </h1>
           <p className="text-xs text-zinc-500 mt-1 font-mono">
-            Bloomberg-style financial overview • Risk exposure analysis
+            Bloomberg-style financial overview • Sankey flow visualization
           </p>
         </div>
         
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button
-              variant="outline"
-              className="border-zinc-700 bg-transparent hover:bg-zinc-800 text-zinc-300"
+              className="liquid-btn text-cyan-400 hover:text-cyan-300"
               data-testid="add-finance-entry"
             >
               <Plus size={14} className="mr-2" />
               ADD ENTRY
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-obsidian border-zinc-800">
+          <DialogContent className="glass-card border-cyan-500/20">
             <DialogHeader>
-              <DialogTitle className="font-heading tracking-widest uppercase text-terminal">
+              <DialogTitle className="font-heading tracking-widest uppercase neon-text-cyan">
                 NEW FINANCIAL ENTRY
               </DialogTitle>
-              <DialogDescription className="sr-only">
-                Add a new financial entry to track assets, liabilities, income or expenses
+              <DialogDescription className="text-zinc-500 text-xs">
+                Add assets, liabilities, income or expenses
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 pt-4">
@@ -152,10 +364,10 @@ const Finance = () => {
                 value={newEntry.category}
                 onValueChange={(v) => setNewEntry({ ...newEntry, category: v })}
               >
-                <SelectTrigger className="bg-void border-zinc-800">
+                <SelectTrigger className="glass-card border-cyan-500/20">
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
-                <SelectContent className="bg-obsidian border-zinc-800">
+                <SelectContent className="glass-card border-cyan-500/20">
                   <SelectItem value="asset">ASSET</SelectItem>
                   <SelectItem value="liability">LIABILITY</SelectItem>
                   <SelectItem value="income">INCOME</SelectItem>
@@ -166,23 +378,23 @@ const Finance = () => {
                 placeholder="Name"
                 value={newEntry.name}
                 onChange={(e) => setNewEntry({ ...newEntry, name: e.target.value })}
-                className="bg-void border-zinc-800 font-mono"
+                className="glass-card border-cyan-500/20 font-mono"
               />
               <Input
                 placeholder="Amount"
                 type="number"
                 value={newEntry.amount}
                 onChange={(e) => setNewEntry({ ...newEntry, amount: e.target.value })}
-                className="bg-void border-zinc-800 font-mono"
+                className="glass-card border-cyan-500/20 font-mono"
               />
               <Select
                 value={newEntry.risk_level}
                 onValueChange={(v) => setNewEntry({ ...newEntry, risk_level: v })}
               >
-                <SelectTrigger className="bg-void border-zinc-800">
+                <SelectTrigger className="glass-card border-cyan-500/20">
                   <SelectValue placeholder="Risk Level" />
                 </SelectTrigger>
-                <SelectContent className="bg-obsidian border-zinc-800">
+                <SelectContent className="glass-card border-cyan-500/20">
                   <SelectItem value="low">LOW RISK</SelectItem>
                   <SelectItem value="medium">MEDIUM RISK</SelectItem>
                   <SelectItem value="high">HIGH RISK</SelectItem>
@@ -191,7 +403,7 @@ const Finance = () => {
               </Select>
               <Button
                 onClick={handleCreate}
-                className="w-full bg-terminal text-black hover:bg-terminal/80"
+                className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-heading tracking-wider"
               >
                 CREATE ENTRY
               </Button>
@@ -200,145 +412,102 @@ const Finance = () => {
         </Dialog>
       </div>
 
-      {/* Summary Cards - Bloomberg Style */}
-      <div className="grid grid-cols-4 gap-2">
-        <div className="bg-obsidian border border-zinc-800 p-3">
+      {/* Summary Cards - Clickable for Kanban */}
+      <div className="grid grid-cols-4 gap-3">
+        <motion.div 
+          whileHover={{ scale: 1.02 }}
+          onClick={() => setKanbanView('asset')}
+          className="glass-card p-4 cursor-pointer neon-border-pulse"
+          data-testid="assets-card"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <TrendingUp size={14} className="text-cyan-400" />
+              <span className="text-[10px] uppercase tracking-widest text-zinc-500">ASSETS</span>
+            </div>
+            <ChevronRight size={14} className="text-cyan-400" />
+          </div>
+          <span className="font-mono text-2xl font-bold text-cyan-400 neon-text-cyan">
+            ${totalAssets.toLocaleString()}
+          </span>
+          <p className="text-[10px] text-zinc-600 mt-1">Click to view breakdown</p>
+        </motion.div>
+
+        <motion.div 
+          whileHover={{ scale: 1.02 }}
+          onClick={() => setKanbanView('liability')}
+          className="glass-card p-4 cursor-pointer"
+          data-testid="liabilities-card"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <TrendingDown size={14} className="text-pink-400" />
+              <span className="text-[10px] uppercase tracking-widest text-zinc-500">LIABILITIES</span>
+            </div>
+            <ChevronRight size={14} className="text-pink-400" />
+          </div>
+          <span className="font-mono text-2xl font-bold text-pink-400">
+            ${totalLiabilities.toLocaleString()}
+          </span>
+          <p className="text-[10px] text-zinc-600 mt-1">Click to view breakdown</p>
+        </motion.div>
+
+        <div className="glass-card p-4">
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign size={12} className="text-terminal" />
+            <DollarSign size={14} className={netWorth >= 0 ? 'text-cyan-400' : 'text-pink-400'} />
             <span className="text-[10px] uppercase tracking-widest text-zinc-500">NET WORTH</span>
           </div>
           <span className={cn(
-            "font-mono text-xl font-bold",
-            netWorth >= 0 ? 'text-success' : 'text-failure'
+            "font-mono text-2xl font-bold",
+            netWorth >= 0 ? 'text-cyan-400 neon-text-cyan' : 'text-pink-400'
           )}>
             ${netWorth.toLocaleString()}
           </span>
         </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
+
+        <div className="glass-card p-4">
           <div className="flex items-center gap-2 mb-2">
-            <TrendingUp size={12} className="text-success" />
-            <span className="text-[10px] uppercase tracking-widest text-zinc-500">ASSETS</span>
-          </div>
-          <span className="font-mono text-xl font-bold text-success">
-            ${totalAssets.toLocaleString()}
-          </span>
-        </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
-          <div className="flex items-center gap-2 mb-2">
-            <TrendingDown size={12} className="text-failure" />
-            <span className="text-[10px] uppercase tracking-widest text-zinc-500">LIABILITIES</span>
-          </div>
-          <span className="font-mono text-xl font-bold text-failure">
-            ${totalLiabilities.toLocaleString()}
-          </span>
-        </div>
-        <div className="bg-obsidian border border-zinc-800 p-3">
-          <div className="flex items-center gap-2 mb-2">
-            <DollarSign size={12} className={cashFlow >= 0 ? 'text-success' : 'text-failure'} />
+            <DollarSign size={14} className={cashFlow >= 0 ? 'text-green-400' : 'text-pink-400'} />
             <span className="text-[10px] uppercase tracking-widest text-zinc-500">CASH FLOW</span>
           </div>
           <span className={cn(
-            "font-mono text-xl font-bold",
-            cashFlow >= 0 ? 'text-success' : 'text-failure'
+            "font-mono text-2xl font-bold",
+            cashFlow >= 0 ? 'text-green-400' : 'text-pink-400'
           )}>
             ${cashFlow.toLocaleString()}
           </span>
         </div>
       </div>
 
-      {/* Data Tables - Bloomberg Terminal Style */}
+      {/* Charts Row */}
       <div className="grid grid-cols-2 gap-4">
-        {/* Assets Table */}
-        <div className="bg-obsidian border border-zinc-800 overflow-hidden">
-          <div className="bg-void px-4 py-2 border-b border-zinc-800 flex items-center justify-between">
-            <span className="font-mono text-xs text-terminal uppercase tracking-widest">ASSETS</span>
-            <span className="font-mono text-xs text-zinc-500">{assets.length} items</span>
+        {/* Sankey Flow */}
+        <div className="glass-card p-4">
+          <h3 className="font-heading text-xs uppercase tracking-widest text-cyan-400 mb-4">
+            FINANCIAL FLOW
+          </h3>
+          <div className="h-64">
+            <FinancialSankey entries={entries} />
           </div>
-          <table className="w-full bloomberg-table">
-            <thead>
-              <tr>
-                <th>NAME</th>
-                <th className="text-right">VALUE</th>
-                <th className="text-center">RISK</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {assets.map((entry) => (
-                <tr key={entry.id} className="hover:bg-zinc-900/50">
-                  <td className="text-zinc-300">{entry.name}</td>
-                  <td className="text-right text-success">${entry.amount.toLocaleString()}</td>
-                  <td className={cn("text-center uppercase text-[10px]", getRiskColor(entry.risk_level))}>
-                    {entry.risk_level}
-                  </td>
-                  <td className="text-right">
-                    <button
-                      onClick={() => handleDelete(entry.id)}
-                      className="p-1 hover:bg-failure/20 text-zinc-600 hover:text-failure transition-colors"
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {assets.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="text-center text-zinc-600 py-4">No assets recorded</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
         </div>
 
-        {/* Liabilities Table */}
-        <div className="bg-obsidian border border-zinc-800 overflow-hidden">
-          <div className="bg-void px-4 py-2 border-b border-zinc-800 flex items-center justify-between">
-            <span className="font-mono text-xs text-failure uppercase tracking-widest">LIABILITIES</span>
-            <span className="font-mono text-xs text-zinc-500">{liabilities.length} items</span>
+        {/* Net Worth Trend */}
+        <div className="glass-card p-4">
+          <h3 className="font-heading text-xs uppercase tracking-widest text-cyan-400 mb-4">
+            NET WORTH TREND
+          </h3>
+          <div className="h-64">
+            <TrendChart data={trendData} title="Net Worth" />
           </div>
-          <table className="w-full bloomberg-table">
-            <thead>
-              <tr>
-                <th>NAME</th>
-                <th className="text-right">VALUE</th>
-                <th className="text-center">RISK</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {liabilities.map((entry) => (
-                <tr key={entry.id} className="hover:bg-zinc-900/50">
-                  <td className="text-zinc-300">{entry.name}</td>
-                  <td className="text-right text-failure">${entry.amount.toLocaleString()}</td>
-                  <td className={cn("text-center uppercase text-[10px]", getRiskColor(entry.risk_level))}>
-                    {entry.risk_level}
-                  </td>
-                  <td className="text-right">
-                    <button
-                      onClick={() => handleDelete(entry.id)}
-                      className="p-1 hover:bg-failure/20 text-zinc-600 hover:text-failure transition-colors"
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {liabilities.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="text-center text-zinc-600 py-4">No liabilities recorded</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
         </div>
       </div>
 
-      {/* Income & Expenses */}
+      {/* Data Tables - Bloomberg Style */}
       <div className="grid grid-cols-2 gap-4">
         {/* Income Table */}
-        <div className="bg-obsidian border border-zinc-800 overflow-hidden">
-          <div className="bg-void px-4 py-2 border-b border-zinc-800 flex items-center justify-between">
-            <span className="font-mono text-xs text-success uppercase tracking-widest">INCOME</span>
+        <div className="glass-card overflow-hidden">
+          <div className="px-4 py-3 border-b border-cyan-500/10 flex items-center justify-between">
+            <span className="font-mono text-xs text-green-400 uppercase tracking-widest">INCOME</span>
             <span className="font-mono text-xs text-zinc-500">${totalIncome.toLocaleString()}/mo</span>
           </div>
           <table className="w-full bloomberg-table">
@@ -351,13 +520,13 @@ const Finance = () => {
             </thead>
             <tbody>
               {income.map((entry) => (
-                <tr key={entry.id} className="hover:bg-zinc-900/50">
+                <tr key={entry.id}>
                   <td className="text-zinc-300">{entry.name}</td>
-                  <td className="text-right text-success">${entry.amount.toLocaleString()}</td>
+                  <td className="text-right text-green-400">${entry.amount.toLocaleString()}</td>
                   <td className="text-right">
                     <button
                       onClick={() => handleDelete(entry.id)}
-                      className="p-1 hover:bg-failure/20 text-zinc-600 hover:text-failure transition-colors"
+                      className="p-1 hover:bg-pink-500/20 text-zinc-600 hover:text-pink-400 transition-colors"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -374,9 +543,9 @@ const Finance = () => {
         </div>
 
         {/* Expenses Table */}
-        <div className="bg-obsidian border border-zinc-800 overflow-hidden">
-          <div className="bg-void px-4 py-2 border-b border-zinc-800 flex items-center justify-between">
-            <span className="font-mono text-xs text-warning uppercase tracking-widest">EXPENSES</span>
+        <div className="glass-card overflow-hidden">
+          <div className="px-4 py-3 border-b border-cyan-500/10 flex items-center justify-between">
+            <span className="font-mono text-xs text-amber-400 uppercase tracking-widest">EXPENSES</span>
             <span className="font-mono text-xs text-zinc-500">${totalExpenses.toLocaleString()}/mo</span>
           </div>
           <table className="w-full bloomberg-table">
@@ -389,13 +558,13 @@ const Finance = () => {
             </thead>
             <tbody>
               {expenses.map((entry) => (
-                <tr key={entry.id} className="hover:bg-zinc-900/50">
+                <tr key={entry.id}>
                   <td className="text-zinc-300">{entry.name}</td>
-                  <td className="text-right text-warning">${entry.amount.toLocaleString()}</td>
+                  <td className="text-right text-amber-400">${entry.amount.toLocaleString()}</td>
                   <td className="text-right">
                     <button
                       onClick={() => handleDelete(entry.id)}
-                      className="p-1 hover:bg-failure/20 text-zinc-600 hover:text-failure transition-colors"
+                      className="p-1 hover:bg-pink-500/20 text-zinc-600 hover:text-pink-400 transition-colors"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -417,11 +586,11 @@ const Finance = () => {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="p-4 border border-failure bg-failure/5 flex items-center gap-4 alert-critical"
+          className="p-4 glass-card border-pink-500/30 flex items-center gap-4 critical-pulse"
         >
-          <AlertTriangle size={18} className="text-failure" />
+          <AlertTriangle size={18} className="text-pink-400" />
           <div className="flex-1">
-            <span className="font-mono text-xs text-failure">
+            <span className="font-mono text-xs text-pink-400">
               HIGH RISK EXPOSURE DETECTED • {entries.filter(e => e.risk_level === 'critical' || e.risk_level === 'high').length} items require attention
             </span>
           </div>
