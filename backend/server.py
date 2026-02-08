@@ -294,6 +294,35 @@ class LearningItemCreate(BaseModel):
     source: str = "manual"
     sheet_row_id: Optional[str] = None
 
+# Marketing Models
+class MarketingPost(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    sr_no: int = 0
+    media_url: str = ""
+    media_type: str = "image"  # image, video
+    caption: str = ""
+    platforms: List[str] = Field(default_factory=list)
+    approval_status: str = "-"  # -, Approved, Not Approved
+    rejection_date: Optional[str] = None
+    scheduled_date: Optional[str] = None
+    n8n_posted: bool = False
+    sheet_row_id: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class MarketingPostCreate(BaseModel):
+    media_url: str = ""
+    media_type: str = "image"
+    caption: str = ""
+    platforms: List[str] = Field(default_factory=list)
+    sheet_row_id: Optional[str] = None
+
+class MarketingPostUpdate(BaseModel):
+    platforms: Optional[List[str]] = None
+    approval_status: Optional[str] = None
+    scheduled_date: Optional[str] = None
+
 # Dashboard Overview
 class DashboardOverview(BaseModel):
     total_assets: float = 0
