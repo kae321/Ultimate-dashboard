@@ -16,7 +16,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getStartups, createStartup, updateStartupDecision, deleteStartup } from '@/lib/api';
+import { getStartups, createStartup, updateStartupDecision, deleteStartup, updateStartupStatus } from '@/lib/api';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
