@@ -41,10 +41,10 @@ const domainIcons = {
 };
 
 const domainColors = {
-  finance: 'border-terminal/30 bg-terminal/5',
+  finance: 'border-cyan-500/30 bg-terminal/5',
   habits: 'border-violet-500/30 bg-violet-500/5',
   work: 'border-blue-500/30 bg-blue-500/5',
-  startup: 'border-green-500/30 bg-success/5',
+  startup: 'border-green-500/30 bg-green-500/5',
   general: 'border-zinc-700 bg-zinc-900/50',
 };
 
@@ -54,8 +54,8 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
 
   const getPriorityBadge = () => {
     const colors = {
-      critical: 'bg-failure/20 text-pink-400 border-failure/30',
-      high: 'bg-warning/20 text-amber-400 border-warning/30',
+      critical: 'bg-pink-500/20 text-pink-400 border-pink-500/30',
+      high: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
       medium: 'bg-zinc-700 text-zinc-300 border-zinc-600',
       low: 'bg-zinc-800 text-zinc-500 border-zinc-700',
     };
@@ -64,9 +64,9 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
 
   const getStatusBadge = () => {
     const colors = {
-      pending: 'bg-warning/20 text-amber-400',
-      accepted: 'bg-success/20 text-green-400',
-      rejected: 'bg-failure/20 text-pink-400',
+      pending: 'bg-amber-500/20 text-amber-400',
+      accepted: 'bg-green-500/20 text-green-400',
+      rejected: 'bg-pink-500/20 text-pink-400',
       implemented: 'bg-terminal/20 text-cyan-400',
     };
     return colors[rec.status] || colors.pending;
@@ -122,7 +122,7 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
           <Button
             size="sm"
             onClick={() => onAccept(rec.id)}
-            className="flex-1 bg-success/20 border border-green-500/50 text-green-400 hover:bg-success/30 h-8"
+            className="flex-1 bg-green-500/20 border border-green-500/50 text-green-400 hover:bg-green-500/30 h-8"
             data-testid={`rec-accept-${rec.id}`}
           >
             <Check size={12} className="mr-1" />
@@ -131,7 +131,7 @@ const RecommendationCard = ({ rec, onAccept, onReject }) => {
           <Button
             size="sm"
             onClick={() => onReject(rec.id)}
-            className="flex-1 bg-failure/20 border border-failure/50 text-pink-400 hover:bg-failure/30 h-8"
+            className="flex-1 bg-pink-500/20 border border-pink-500/50 text-pink-400 hover:bg-pink-500/30 h-8"
             data-testid={`rec-reject-${rec.id}`}
           >
             <X size={12} className="mr-1" />
@@ -327,7 +327,7 @@ const Recommendations = () => {
       <div className="grid grid-cols-4 gap-2">
         <div className={cn(
           "bg-[#0A0A14] border p-3",
-          pendingRecs.length > 0 ? "border-warning bg-warning/5" : "border-zinc-800"
+          pendingRecs.length > 0 ? "border-amber-500 bg-amber-500/5" : "border-zinc-800"
         )}>
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">PENDING</span>
           <span className={cn(
@@ -343,7 +343,7 @@ const Recommendations = () => {
         </div>
         <div className={cn(
           "bg-[#0A0A14] border p-3",
-          criticalRecs.length > 0 ? "border-failure bg-failure/5" : "border-zinc-800"
+          criticalRecs.length > 0 ? "border-pink-500 bg-pink-500/5" : "border-zinc-800"
         )}>
           <span className="text-[10px] uppercase tracking-widest text-zinc-500 block mb-1">CRITICAL</span>
           <span className={cn(
@@ -364,7 +364,7 @@ const Recommendations = () => {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="p-4 border border-failure bg-failure/5 flex items-center gap-4 alert-critical"
+          className="p-4 border border-pink-500 bg-pink-500/5 flex items-center gap-4 alert-critical"
         >
           <AlertTriangle size={18} className="text-pink-400" />
           <div className="flex-1">
